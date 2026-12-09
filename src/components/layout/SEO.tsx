@@ -1,10 +1,12 @@
 import { Helmet } from 'react-helmet-async';
+import { business } from '../../data/business';
+import { SITE_URL } from '../../data/identity';
+export { SITE_URL } from '../../data/identity';
 
 // Confirmed production domain; previews retain canonical production URLs.
 // This is the single source of truth for canonical/OG URLs across the site.
-export const SITE_URL = 'https://drvijaykhatri.com';
 const SITE_NAME = 'Dr. Vijay Khatri — Rhinoplasty Surgeon, Karachi';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/doctor/portrait.webp`;
+const DEFAULT_OG_IMAGE = `${SITE_URL}${business.portrait}`;
 
 interface SEOProps {
   title: string;
@@ -35,11 +37,15 @@ export default function SEO({ title, description, path, image, type = 'website',
       <meta property="og:url" content={url} />
       <meta property="og:type" content={type} />
       <meta property="og:image" content={ogImage} />
+      {!image && <meta property="og:image:alt" content={business.legalName} />}
+      {!image && <meta property="og:image:width" content="800" />}
+      {!image && <meta property="og:image:height" content="1157" />}
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={ogImage} />
+      {!image && <meta name="twitter:image:alt" content={business.legalName} />}
 
       {jsonLdList.map((data, i) => (
         <script key={i} type="application/ld+json">

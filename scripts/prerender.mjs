@@ -19,7 +19,7 @@ if (!routes.length || new Set(routes).size !== routes.length) throw new Error('I
 let server;
 let browser;
 try {
-  server = await preview({ root, preview: { host: '127.0.0.1', port: 4173, strictPort: true } });
+  server = await preview({ root, preview: { host: '127.0.0.1', port: 4193, strictPort: true } });
   browser = await chromium.launch();
   const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 1000 } });
   // Build rendering never transmits page content or patient images to third parties.
@@ -28,7 +28,7 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(`http://127.0.0.1:4173${path}`, { waitUntil: 'networkidle' });
+    await page.goto(`http://127.0.0.1:4193${path}`, { waitUntil: 'networkidle' });
     await page.locator('#root[data-app-ready="true"]').waitFor();
     await page.locator('main h1').waitFor();
     await page.waitForTimeout(800);
@@ -81,7 +81,9 @@ try {
     console.log(`prerendered ${path}`);
     await page.close();
   }
-  await writeFile(resolve(dist, '_redirects'), 'https://drvijaykhatri.netlify.app/* https://drvijaykhatri.com/:splat 301!\n/* /404.html 404\n');
+  // Keep checked-in asset redirects ahead of the final genuine-404 rule.
+  const redirects = await readFile(resolve(root, 'public/_redirects'), 'utf8');
+  await writeFile(resolve(dist, '_redirects'), 'https://drvijaykhatri.netlify.app/* https://drvijaykhatri.com/:splat 301!\n' + redirects);
   await writeFile(resolve(dist, 'build-info.json'), JSON.stringify({
     commit: /^[a-f0-9]{40}$/.test(process.env.COMMIT_REF || '') ? process.env.COMMIT_REF : null,
     builtAt: new Date().toISOString(),

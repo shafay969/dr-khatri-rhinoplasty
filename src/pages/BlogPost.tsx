@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Link, useParams } from 'react-router-dom';
 import NotFound from './NotFound';
 import SEO, { SITE_URL } from '../components/layout/SEO';
@@ -30,7 +29,9 @@ export default function BlogPost() {
           description: post.excerpt,
           image: `${SITE_URL}${post.cover}`,
           datePublished: post.date,
-          author: { '@type': 'Person', name: 'Dr. Vijay Khatri' },
+          ...(post.updated ? { dateModified: post.updated } : {}),
+          // Match the visible practice byline; surgeon authorship/review is not implied.
+          author: { '@type': 'Organization', name: "Dr. Vijay Khatri's Practice", url: SITE_URL },
           publisher: { '@type': 'Organization', name: 'Dr. Vijay Khatri — Rhinoplasty Surgeon, Karachi' },
           mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
         }}
@@ -40,9 +41,7 @@ export default function BlogPost() {
         <img src={post.cover} alt="" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-charcoal/50" />
         <div className="relative z-10 max-w-3xl mx-auto px-5 md:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
             className="flex items-center justify-center gap-3 mb-5"
           >
             <span className="font-sans text-[11px] tracking-[0.2em] uppercase text-white/90 font-semibold">
@@ -50,23 +49,17 @@ export default function BlogPost() {
             </span>
             <span className="w-1 h-1 rounded-full bg-white/40" />
             <span className="font-sans text-xs text-white/70">{post.readTime}</span>
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
+          </div>
+          <h1
             className="font-serif text-3xl md:text-4xl lg:text-5xl text-white display-type mb-4 text-balance"
           >
             {post.title}
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.25 }}
+          </h1>
+          <p
             className="font-sans text-white/60 text-xs tracking-wide"
           >
-            {formatDate(post.date)} · Dr. Vijay Khatri's Practice
-          </motion.p>
+            {formatDate(post.date)}{post.updated && ` · Updated ${formatDate(post.updated)}`} · Dr. Vijay Khatri's Practice
+          </p>
         </div>
       </section>
 
@@ -86,12 +79,8 @@ export default function BlogPost() {
       <article className="py-16 md:py-20 bg-paper">
         <div className="max-w-3xl mx-auto px-5 md:px-8">
           {post.content.map((section, i) => (
-            <motion.div
+            <div
               key={i}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ type: 'spring', bounce: 0, duration: 0.5 }}
               className="mb-9"
             >
               {section.heading && (
@@ -104,9 +93,17 @@ export default function BlogPost() {
                   {p}
                 </p>
               ))}
-            </motion.div>
+            </div>
           ))}
 
+          {post.sources && (
+            <aside aria-label="Further reading" className="border-t border-charcoal/10 pt-6 mt-10">
+              <h2 className="font-serif text-xl text-charcoal mb-3">Further reading</h2>
+              <ul className="font-sans text-sm space-y-2">
+                {post.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer" className="text-charcoal underline underline-offset-4">{source.label}</a></li>)}
+              </ul>
+            </aside>
+          )}
           <div className="clay-divider my-10" />
 
           <nav aria-label="Consultation resources" className="mb-8 flex flex-wrap gap-x-6 gap-y-3 font-sans text-sm text-clay">
@@ -118,13 +115,13 @@ export default function BlogPost() {
           <div className="bg-white rounded-2xl shadow-card p-7 md:p-8 flex flex-col md:flex-row items-center gap-6 justify-between">
             <div>
               <p className="font-serif text-xl text-charcoal font-semibold mb-1.5">
-                Curious how this applies to your nose specifically?
+                Have questions for Dr. Vijay Khatri?
               </p>
               <p className="font-sans text-muted text-sm leading-relaxed">
-                General advice only goes so far. A consultation looks at your actual anatomy.
+                Request an online consultation. Surgery takes place only at MidCiti Hospital, Karachi.
               </p>
             </div>
-            <Link to="/booking" className="btn-primary shrink-0 whitespace-nowrap">Book a Consultation</Link>
+            <Link to="/booking" className="btn-primary shrink-0 whitespace-nowrap">Book your consultation now</Link>
           </div>
         </div>
       </article>
