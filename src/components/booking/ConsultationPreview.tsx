@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import TimePicker from './TimePicker';
 import { business } from '../../data/business';
 
 const live = import.meta.env.VITE_APPOINTMENT_REQUESTS_ENABLED === 'true';
@@ -75,10 +76,12 @@ export default function ConsultationPreview() {
         {step === 'schedule' ? (
           <>
             <div className="booking-schedule">
-              <label>Preferred date<input id="appointment-date" type="date" required min={today} max={latest} value={day} onChange={e=>setDay(e.target.value)} /></label>
-              <label>Preferred time (Pakistan)<input id="appointment-time" type="time" required value={time} onChange={e=>setTime(e.target.value)} /></label>
+              <label>Preferred date<input id="appointment-date" type="date" onClick={event => {
+                try { event.currentTarget.showPicker?.(); } catch { /* The native calendar remains available. */ }
+              }} required min={today} max={latest} value={day} onChange={e=>setDay(e.target.value)} /></label>
+              <TimePicker value={time} onChange={setTime} />
             </div>
-            <div className="booking-actions"><button className="editorial-button" type="submit">Continue <span aria-hidden="true">→</span></button></div>
+            <div className="booking-actions"><button className="editorial-button" type="submit" disabled={!scheduled}>Continue <span aria-hidden="true">→</span></button></div>
           </>
         ) : (
           <>
