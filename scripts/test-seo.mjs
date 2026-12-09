@@ -116,7 +116,12 @@ try {
   const recordRequest = request => { if (!request.url().startsWith(base)) externalRequests.push(request.url()); };
   page.on('request', recordRequest);
   await page.locator('#appointment-date').fill(new Date(Date.now()+86400000).toISOString().slice(0,10));
-  await page.locator('#appointment-time').fill('18:30');
+  await page.locator('#appointment-time').click();
+  await page.getByLabel('Time hour', {exact:true}).selectOption('6');
+  await page.getByLabel('Time minute', {exact:true}).selectOption('30');
+  await page.getByLabel('Time period', {exact:true}).selectOption('PM');
+  await page.getByRole('button', {name:'Use this time',exact:true}).click();
+  assert.match(await page.locator('#appointment-time').innerText(), /6:30 PM/);
   await page.getByRole('button', {name:'Continue',exact:true}).click();
   await page.locator('#appointment-name').fill('Demo Patient');
   await page.locator('#appointment-phone').fill('+000 00000000');
@@ -127,6 +132,7 @@ try {
   const bookingLink = new URL(await page.locator('#booking-whatsapp-handoff').getAttribute('href'));
   assert.equal(bookingLink.pathname, '/923332572052');
   assert.match(bookingLink.searchParams.get('text'), /Name: Demo Patient/);
+  assert.match(bookingLink.searchParams.get('text'), /18:30 Pakistan time/);
   assert.match(bookingLink.searchParams.get('text'), /Fee & joining details\?/);
   assert.deepEqual(externalRequests, [], 'Details stay local until the patient opens WhatsApp');
   await page.getByRole('button', {name:'Edit details',exact:true}).click();
