@@ -453,58 +453,69 @@ export const blogPosts: BlogPost[] = [
 
   },
   {
-    slug: 'how-to-choose-a-rhinoplasty-surgeon-in-karachi',
-    title: 'How to Choose a Rhinoplasty Surgeon in Karachi (Without Getting Burned)',
-    excerpt:
-      "Karachi has no shortage of people willing to do your rhinoplasty. It has a much shorter list of people qualified to. Here's how to actually tell the difference before you book.",
-    category: 'Patient Guide',
-    date: '2026-08-22',
-    readTime: '5 min read',
-    coverGradient: 'from-sage via-clay-dark to-charcoal',
-    cover: '/blog/choosing-a-surgeon.svg',
-    content: [
+    "slug": "how-to-choose-a-rhinoplasty-surgeon-in-karachi",
+    "title": "How to Choose a Rhinoplasty Surgeon in Karachi",
+    "excerpt": "A verification checklist for choosing a rhinoplasty surgeon in Karachi: registration, qualifications, case photographs, consultation, written costs and follow-up.",
+    "category": "Patient Guide",
+    "date": "2026-08-22",
+    "updated": "2026-12-09",
+    "readTime": "3 min read",
+    "coverGradient": "from-sage via-clay-dark to-charcoal",
+    "cover": "/blog/choosing-a-surgeon.svg",
+    "sources": [
       {
-        paragraphs: [
-          "I get asked some version of “how do I know you're actually good at this” a lot less often than I'd expect, given what's at stake. Most people research a laptop purchase harder than they research the person who's going to reshape their face. That's not a criticism — it's just that the aesthetic clinic industry in Karachi has gotten very good at looking uniformly polished, and glossy Instagram ads make an unqualified injector and a fellowship-trained surgeon look identical at a glance. So here's the actual list I'd want someone I cared about to work through before booking anyone — including me.",
-        ],
+        "label": "Pakistan Medical and Dental Council: official registration information and public register",
+        "url": "https://pmdc.pk/"
       },
       {
-        heading: "Verify the Certification, Don't Just Read It",
-        paragraphs: [
-          "Anyone can put “cosmetic surgeon” on a sign. In Pakistan, that phrase has no protected legal meaning the way “board-certified plastic surgeon” or a PM&DC-registered specialization does. A real surgical qualification for rhinoplasty means either a plastic surgery residency or an ENT/facial plastics specialization with documented rhinoplasty training on top of it — not a weekend certificate course, which is unfortunately a real category of “training” some injectors use to start offering surgical procedures they were never trained to perform. Ask directly which body they're registered with and what their specific qualification is, then actually look it up rather than taking the answer at face value. A surgeon with nothing to hide will never be defensive about this question.",
-        ],
-      },
-      {
-        heading: "Ask About Their Revision Rate — Not Just Their Best Five Photos",
-        paragraphs: [
-          "Every practice, mine included, shows you a curated gallery. That's not dishonest, but it's also not the full picture, and a gallery alone can't tell you how often a surgeon's own primary cases need to be redone. A surgeon who gives you an honest, specific revision rate — and can explain what typically causes the revisions they have done — is telling you more than one who claims a suspiciously perfect record. Nobody in this field bats a thousand. The ones who say they do are the ones I'd be more cautious about, not less.",
-        ],
-      },
-      {
-        heading: "Does Their Portfolio Include Noses Like Yours?",
-        paragraphs: [
-          "A stunning transformation on thin, tightly-draping skin tells you very little about what's achievable on thicker South Asian skin, which behaves differently under the same surgical plan — it's a distinction we've written about at length on this blog. When you're looking through a surgeon's before-and-afters, look specifically for patients with your skin thickness and your starting nasal shape, not just the most dramatic case in the album. If a practice can't show you several examples that resemble your own anatomy, that's worth asking about directly rather than assuming the technique will translate.",
-        ],
-      },
-      {
-        heading: 'What "Trained in Turkey" or Any Credential Actually Means',
-        paragraphs: [
-          "Training location gets thrown around as a credential in itself, and it shouldn't be — it's a starting point for a follow-up question, not an answer. What matters is what someone actually learned and how they apply it: structural grafting versus reductive shaving, open versus closed technique, and whether they can explain their reasoning for your specific nose rather than reciting a technique's reputation. If a surgeon can't explain, in plain language, what they'd actually do differently for your anatomy and why, the pedigree on the wall isn't doing the work you're paying for.",
-        ],
-      },
-      {
-        heading: "A Real Consultation Feels Like an Exam, Not a Sales Pitch",
-        paragraphs: [
-          "This is probably the fastest tell of all. A consultation genuinely built around your case should include a physical examination of your skin, cartilage, and nasal airway — not just a five-minute conversation followed by a quote. If breathing and airway function never come up, even briefly, that's a gap, since the two are more connected than most patients realize. Same-day discounts, pressure to “lock in the price today,” and vague non-answers about risk are the pattern to watch for. A surgeon confident in their own work doesn't need urgency tactics to get you to book.",
-        ],
-      },
-      {
-        heading: 'The Short Version',
-        paragraphs: [
-          "Verify the certification instead of reading it at face value, ask for an honest revision rate, look for patients who actually resemble your anatomy in the portfolio, get a specific answer about technique rather than a credential recited like a slogan, and pay attention to whether the consultation examines you or just sells to you. None of that is exotic advice. It's just the difference between choosing a surgeon and choosing an advertisement — and it's worth the extra hour of research before you commit to something this permanent.",
-        ],
-      },
+        "label": "American Society of Plastic Surgeons: questions to ask about rhinoplasty",
+        "url": "https://www.plasticsurgery.org/cosmetic-procedures/rhinoplasty/questions"
+      }
     ],
+    "content": [
+      {
+        "heading": "Start with facts you can check",
+        "paragraphs": [
+          "Choosing a rhinoplasty surgeon in Karachi starts with checking registration, qualifications and consultation arrangements. Use this checklist when comparing options in Karachi or elsewhere in Pakistan. Keep a written list of the answers you still need before making a decision."
+        ]
+      },
+      {
+        "heading": "1. Verify the registered name and qualifications",
+        "paragraphs": [
+          "Ask for the surgeon’s registered name, PMDC registration number and exact qualification titles. Check the details through the Pakistan Medical and Dental Council’s official register. Ask the surgeon to clarify any difference between the register and the information advertised. A website biography or a social-media label is a starting point for verification."
+        ]
+      },
+      {
+        "heading": "2. Ask about relevant training and experience",
+        "paragraphs": [
+          "Ask which training relates to the procedure being discussed, where it took place and which qualifications or course details can be verified. If a technique or training location is promoted, ask what it means for the proposed procedure. Ask how the surgeon would assess your questions and explain the options available to you."
+        ]
+      },
+      {
+        "heading": "3. Discuss the case photographs",
+        "paragraphs": [
+          "Ask whether the photographs show the surgeon’s own patients and have permission for the way they are being shared. Ask when each photograph was taken and whether the lighting, angle and framing allow a useful comparison. Discuss which examples are relevant to your questions. Individual results vary; photographs do not predict your outcome."
+        ]
+      },
+      {
+        "heading": "4. Understand the consultation and assessment",
+        "paragraphs": [
+          "Confirm who will conduct the consultation, whether it is online or in person, and where any proposed surgery would take place. Ask what the consultation can cover and whether a further assessment would be needed before a treatment plan or quote is final. Ask the surgeon to explain the proposed procedure, alternatives, limitations and risks, and write down anything you want clarified."
+        ]
+      },
+      {
+        "heading": "5. Get the charges and follow-up arrangements in writing",
+        "paragraphs": [
+          "Ask for an itemised quote showing the services included, exclusions and possible additional charges. Confirm consultation fees, deposits, cancellation and rescheduling terms. Ask who handles follow-up, how further questions are raised, and what arrangements apply if you are travelling from elsewhere in Pakistan. Keep a copy of the agreed information before paying."
+        ]
+      },
+      {
+        "heading": "6. Prepare your questions for Dr. Vijay Khatri",
+        "paragraphs": [
+          "Dr. Vijay Khatri offers online consultations and operates only at MidCiti Hospital, Karachi. Choose a preferred date and time through the booking page, then add your contact details. The current booking flow lets you review your details and continue to WhatsApp with your consent. The practice must confirm the appointment time, fee and joining arrangements. Bring your questions about qualifications, the proposed assessment, costs and follow-up to that conversation."
+        ]
+      }
+    ]
   },
   {
     slug: 'non-surgical-rhinoplasty-vs-surgery-karachi',
@@ -606,11 +617,12 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'rhinoplasty-recovery-timeline-week-by-week',
-    title: 'How Long Rhinoplasty Recovery Actually Takes With the Piezo Technique',
+    title: 'Rhinoplasty Recovery Timeline: Questions to Discuss',
     excerpt:
-      "No packs, no splints, and a realistic 9-day floor for the early recovery — but 'early recovery' and 'final result' are still two different milestones. Here's the honest timeline.",
+      "Questions to discuss with your surgeon about rhinoplasty recovery, dressings, follow-up appointments and your individual recovery plan.",
     category: 'Recovery',
     date: '2026-05-14',
+    updated: '2026-12-09',
     readTime: '7 min read',
     coverGradient: 'from-sage-dark via-sage to-sage-light',
     cover: '/blog/recovery-timeline.svg',
@@ -621,9 +633,9 @@ export const blogPosts: BlogPost[] = [
         ],
       },
       {
-        heading: 'Days 1–9: The Part That Used to Be Miserable',
+        heading: 'Questions about early recovery',
         paragraphs: [
-          "This is where the Piezo technique makes the biggest practical difference. Because the ultrasonic instrument sculpts bone without the blunt trauma a hammer and chisel cause to the surrounding tissue, most patients don't need nasal packing or an external splint at all — and the early recovery most people dread is realistically down to about 9 days rather than the 10-to-14-day window that's typical with traditional instrumentation. Pain is minimal for most patients; a few days of mild discomfort rather than the “hit in the face” sensation older techniques are known for. Bruising still happens, especially under the eyes, and that's normal — it isn't a preview of the final shape.",
+          "At your consultation, ask which instruments would be used, whether dressings or splints are planned, what discomfort to expect, and how follow-up will work. Ask the surgeon for a recovery plan tailored to your procedure and circumstances.",
         ],
       },
       {

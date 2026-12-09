@@ -24,7 +24,7 @@ export const faqs: FAQ[] = [
     id: 'cost-karachi',
     question: "What does rhinoplasty with Dr. Khatri actually cost in Karachi?",
     answer:
-      "It genuinely depends on what your nose needs — a primary rhinoplasty with straightforward tip and bridge refinement costs less than a structural rebuild involving rib cartilage grafting or a revision of prior surgery, since the complexity, operating time, and materials involved are different. We don't quote a number over the phone or by email for exactly that reason; it wouldn't be an honest figure until we've actually examined your anatomy. What I can tell you is that the consultation itself is where you'll get a real, itemized estimate, and there's no obligation attached to booking one.",
+      "Ask the practice about the consultation fee and when a written surgical quote can be provided. Confirm the inclusions, exclusions, payment and cancellation terms before paying.",
   },
   {
     id: 'functional-breathing',
