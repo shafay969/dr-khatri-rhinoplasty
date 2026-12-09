@@ -257,6 +257,10 @@ class EndToEndFixtureTests(unittest.TestCase):
         self.assertNotIn("clicks", report)
         self.assertNotIn("lcp", report)
         self.assertIn("Actual Google indexing", monitor.markdown_report(report))
+        self.assertEqual(report["summary"]["site_issue_count"], 0)
+        self.assertEqual(report["summary"]["measurement_issue_count"], 0)
+        self.assertEqual(report["measurement_status"], "complete")
+        self.assertEqual(monitor.monitor_exit_code(report, True), 0)
 
     @patch("seo_monitor.Fetcher", FakeFetcher)
     @patch("seo_monitor.tls_check", return_value={"verified": True, "days_remaining": 60})
@@ -280,6 +284,91 @@ class EndToEndFixtureTests(unittest.TestCase):
         self.assertEqual(report["summary"]["pages_checked"], 0)
         self.assertFalse(any(i["priority"] == "P0" for i in report["issues"]))
         self.assertTrue(all(v is None for v in report["security_headers_present"].values()))
+        self.assertEqual(report["summary"]["site_issue_count"], 0)
+        self.assertEqual(report["summary"]["measurement_issue_count"], report["summary"]["issue_count"])
+        self.assertTrue(all(i["kind"] == "measurement" for i in report["issues"]))
+        self.assertIn("overall website health is unverified", monitor.markdown_report(report))
+        self.assertEqual(monitor.monitor_exit_code(report, True), 2)
+        self.assertEqual(monitor.monitor_exit_code(report, False), 0)
+
+    @patch("seo_monitor.socket.getaddrinfo", return_value=[(2, 1, 6, "", ("127.0.0.1", 443))])
+    @patch("seo_monitor.build_opener")
+    def test_dns_guard_prevents_requests_and_reports_measurement_failure(self, opener, _lookup):
+        report = monitor.run_monitor()
+        opener.return_value.open.assert_not_called()
+        self.assertEqual(report["http_requests"], 0)
+        self.assertEqual(report["summary"]["pages_checked"], 0)
+        self.assertEqual(report["summary"]["site_issue_count"], 0)
+        self.assertGreater(report["summary"]["measurement_issue_count"], 0)
+        self.assertEqual(monitor.monitor_exit_code(report, True), 2)
+
+    @patch("seo_monitor.tls_check", return_value={"verified": True, "days_remaining": 60})
+    def test_partial_measurement_preserves_confirmed_noindex_and_unknown_links(self, _tls):
+        class PartialFetcher(FakeFetcher):
+            def __init__(self): super().__init__(); self.cache = {}
+            def get(self, url):
+                result = super().get(url)
+                if url == monitor.ORIGIN + "/contact":
+                    result = fetched(url, "", status=None)
+                    result["error"] = "DNS measurement blocked"
+                if url == monitor.ORIGIN + "/rhinoplasty":
+                    result["body"] = html(url, robots="noindex,follow")
+                self.cache[url] = result
+                return result
+        with patch("seo_monitor.Fetcher", FakeFetcher): previous = monitor.run_monitor()
+        with patch("seo_monitor.Fetcher", PartialFetcher): report = monitor.run_monitor(previous=previous)
+        self.assertFalse(report["measurement_complete"])
+        self.assertTrue(any(i["kind"] == "site" and i["priority"] == "P0" and "NOINDEX" in i["message"] for i in report["issues"]))
+        self.assertGreater(report["summary"]["measurement_issue_count"], 0)
+        self.assertEqual(report["internal_links"]["broken"], [])
+        self.assertEqual([p["url"] for p in report["internal_links"]["unmeasured"]], [monitor.ORIGIN + "/contact"])
+        self.assertFalse(any(p["url"] == monitor.ORIGIN + "/contact" for p in report["metadata_changes"]))
+        self.assertEqual(monitor.monitor_exit_code(report, True), 1)
+
+    @patch("seo_monitor.tls_check", return_value={"verified": True, "days_remaining": 60})
+    def test_measured_404_link_remains_a_website_finding(self, _tls):
+        class MissingLinkFetcher(FakeFetcher):
+            def get(self, url):
+                return fetched(url, "Not found", status=404) if url == monitor.ORIGIN + "/contact" else super().get(url)
+        with patch("seo_monitor.Fetcher", MissingLinkFetcher): report = monitor.run_monitor()
+        self.assertTrue(report["measurement_complete"])
+        self.assertEqual(report["internal_links"]["unmeasured"], [])
+        self.assertEqual(report["internal_links"]["broken"][0]["status"], 404)
+        self.assertTrue(any(i["kind"] == "site" and "Broken internal links" in i["message"] for i in report["issues"]))
+        self.assertEqual(monitor.monitor_exit_code(report, True), 1)
+
+    @patch("seo_monitor.Fetcher", FakeFetcher)
+    @patch("seo_monitor.tls_check", return_value={"verified": True, "days_remaining": 60})
+    def test_metadata_comparison_skips_incomplete_previous_samples(self, _tls):
+        previous = monitor.run_monitor()
+        previous["pages"][0].update(http_measurement_complete=False, title=None, description=None, canonicals=[])
+        previous["pages"][1].update(status=404, title=None)
+        report = monitor.run_monitor(previous=previous)
+        self.assertEqual(report["metadata_changes"], [])
+        previous = monitor.run_monitor()
+        previous["pages"][0]["title"] = "Old homepage title"
+        report = monitor.run_monitor(previous=previous)
+        self.assertEqual(report["metadata_changes"], [{"url": monitor.ORIGIN + "/", "fields": ["title"]}])
+
+    @patch("seo_monitor.tls_check", return_value={"verified": True, "days_remaining": 60})
+    def test_failed_child_sitemap_is_measurement_failure_not_invalid_parent(self, _tls):
+        class ChildFailureFetcher(FakeFetcher):
+            def __init__(self): super().__init__(); self.cache = {}
+            def get(self, url):
+                result = super().get(url)
+                if url.endswith("/sitemap.xml"):
+                    result["body"] = '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>' + monitor.ORIGIN + '/child.xml</loc></sitemap></sitemapindex>'
+                if url.endswith("/child.xml"):
+                    result = fetched(url, "", status=None)
+                    result["error"] = "Child DNS measurement blocked"
+                self.cache[url] = result
+                return result
+        with patch("seo_monitor.Fetcher", ChildFailureFetcher): report = monitor.run_monitor()
+        self.assertEqual(report["sitemap"]["status"], 200)
+        self.assertFalse(report["sitemap"]["measurement_complete"])
+        self.assertEqual(report["summary"]["site_issue_count"], 0)
+        self.assertTrue(any(i["kind"] == "measurement" and "Sitemap measurement incomplete" in i["message"] for i in report["issues"]))
+        self.assertEqual(monitor.monitor_exit_code(report, True), 2)
 
 
 if __name__ == "__main__":

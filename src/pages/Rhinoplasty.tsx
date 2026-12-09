@@ -9,7 +9,7 @@ const procedureSteps = [
   {
     number: '01',
     title: 'Consultation',
-    description: 'A thorough discussion of your goals, a 3D assessment of your facial anatomy, and an honest explanation of what is achievable. No pressure, no upselling.',
+    description: 'Discuss your goals and questions in an online consultation with Dr. Vijay Khatri.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
         <path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
@@ -19,7 +19,7 @@ const procedureSteps = [
   {
     number: '02',
     title: 'Procedure',
-    description: 'Performed under general anaesthesia. Dr. Khatri uses Piezo (Harmonic) ultrasonic instrumentation to sculpt bone with precision — no hammer or chisel — reshaping cartilage and bone with structural precision rather than surface shaving.',
+    description: 'Surgery takes place only at MidCiti Hospital, Karachi. Discuss the proposed procedure, instruments and anaesthesia with the surgeon.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
         <path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" />
@@ -29,7 +29,7 @@ const procedureSteps = [
   {
     number: '03',
     title: 'Recovery',
-    description: 'The Piezo technique means no tissue injury and, for most patients, no nasal packing or splints — recovery as early as 9 days, with minimal pain compared to traditional instrumentation.',
+    description: 'Discuss recovery instructions, dressings, discomfort and follow-up arrangements during your consultation. Ask for a plan specific to your procedure and circumstances.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
         <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -51,8 +51,8 @@ export default function Rhinoplasty() {
   return (
     <div className="pt-20">
       <SEO
-        title="Rhinoplasty in Karachi | Structural Turkish Technique — Dr. Vijay Khatri"
-        description="Primary, revision & functional rhinoplasty in Karachi using structural technique and Piezo (Harmonic) ultrasonic bone sculpting — no tissue injury, recovery as early as 9 days."
+        title="Rhinoplasty in Karachi | Dr. Vijay Khatri"
+        description="Online rhinoplasty consultations with Dr. Vijay Khatri. Surgery takes place only at MidCiti Hospital, Karachi. Discuss your questions with the surgeon."
         path="/rhinoplasty"
       />
       {/* ── PAGE HERO ── */}
@@ -81,8 +81,8 @@ export default function Rhinoplasty() {
             className="font-sans text-white/50 text-base md:text-lg max-w-xl mx-auto leading-relaxed"
           >
             {/* PLACEHOLDER — intro for demo */}
-            Using structural Turkish technique adapted for South Asian anatomy — results that look natural
-            because they are built to last.
+            Online consultations with Dr. Vijay Khatri. Bring your questions about the proposed procedure,
+            recovery and follow-up.
           </motion.p>
         </div>
       </section>
@@ -122,9 +122,8 @@ export default function Rhinoplasty() {
                   alone often produce underwhelming or unstable results in this skin type.
                 </p>
                 <p>
-                  Where bone needs to be reshaped, Dr. Khatri uses Piezo (Harmonic) ultrasonic
-                  instrumentation instead of a traditional hammer and chisel — precise bone sculpting
-                  with no tissue injury, and for most patients, no nasal packing or splints during recovery.
+                  Ask Dr. Khatri which instruments would be used for your proposed procedure,
+                  whether dressings or splints are planned, and how follow-up would be arranged.
                 </p>
               </div>
             </motion.div>
@@ -142,7 +141,7 @@ export default function Rhinoplasty() {
                 { icon: '🪡', title: 'Closed Rhinoplasty', note: 'Minimal incisions, faster recovery for select cases' }, // PLACEHOLDER
                 { icon: '🧩', title: 'Cartilage Grafting', note: 'Structural support for lasting, natural results' }, // PLACEHOLDER
                 { icon: '💨', title: 'Septoplasty', note: 'Functional correction combined when needed' }, // PLACEHOLDER
-                { icon: '🔊', title: 'Piezo (Harmonic) Technique', note: 'Ultrasonic bone sculpting — no tissue injury, recovery as early as 9 days' },
+                { icon: '🔊', title: 'Piezo (Harmonic) Technique', note: 'Ask about the proposed instruments and recovery plan at consultation' },
               ].map((item, i) => (
                 <motion.div
                   key={i}
@@ -230,10 +229,8 @@ export default function Rhinoplasty() {
                   in facial plastic surgery.
                 </p>
                 <p>
-                  Dr. Khatri has extensive experience correcting prior surgeries — addressing asymmetry,
-                  over-resection, collapse, and breathing difficulties caused by previous procedures.
-                  He takes on revision cases with the same structural approach, rebuilding the
-                  cartilage framework as needed.
+                  If you have had previous nasal surgery, raise this when booking and ask what
+                  information Dr. Khatri would like to review before discussing your options.
                 </p>
                 <p>
                   Every revision consultation begins with a thorough assessment of what was done

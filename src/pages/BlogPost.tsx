@@ -118,7 +118,7 @@ export default function BlogPost() {
                 Have questions for Dr. Vijay Khatri?
               </p>
               <p className="font-sans text-muted text-sm leading-relaxed">
-                Request an online consultation. Surgery takes place only at MidCiti Hospital, Karachi.
+                Online consultations with Dr. Vijay Khatri. Surgery takes place only at MidCiti Hospital, Karachi.
               </p>
             </div>
             <Link to="/booking" className="btn-primary shrink-0 whitespace-nowrap">Book your consultation now</Link>
