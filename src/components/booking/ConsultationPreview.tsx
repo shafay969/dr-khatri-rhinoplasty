@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { business } from '../../data/business';
 
 const live = import.meta.env.VITE_APPOINTMENT_REQUESTS_ENABLED === 'true';
 export default function ConsultationPreview() {
@@ -25,9 +26,17 @@ export default function ConsultationPreview() {
   const [state, setState] = useState<'idle'|'sending'|'error'>('idle');
   const [requestId, setRequestId] = useState('');
   const reset = () => {setDay('');setTime('');setName('');setPhone('');setQuery('');setConsent(false);setState('idle');setRequestId('');goTo('schedule');};
+  const whatsappMessage = [
+    "Hello Dr. Khatri, I'd like to arrange an online consultation.",
+    `Name: ${name.trim()}`,
+    `Phone: ${phone}`,
+    `Preferred: ${day} at ${time} Pakistan time`,
+    `Booking question: ${query.trim() || 'None supplied'}`,
+  ].join('\n');
+  const whatsappHref = `https://wa.me/${business.telephone.replace(/\D/g, '')}?text=${encodeURIComponent(whatsappMessage)}`;
   const request = async () => {
-    const id=requestId || crypto.randomUUID();setRequestId(id);
     if (!live) {goTo('receipt');return;}
+    const id=requestId || crypto.randomUUID();setRequestId(id);
     setState('sending');
     try {
       const response=await fetch('/.netlify/functions/appointment-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId:id,name:name.trim(),phone,query:query.trim(),date:day,time,consent,website:''})});
@@ -42,15 +51,17 @@ export default function ConsultationPreview() {
   if (step === 'receipt') {
     return (
       <div className="booking-form booking-receipt">
-        <h2 ref={heading} tabIndex={-1}>{live ? 'Details received' : 'Demo complete'}</h2>
-        <p>{live ? 'Dr. Khatri will contact you to confirm.' : 'Use fictional details in this preview. No email was sent.'}</p>
+        <h2 ref={heading} tabIndex={-1}>{live ? 'Details received' : 'Continue in WhatsApp'}</h2>
+        <p>{live ? 'Dr. Khatri will contact you to confirm.' : 'Send your details in WhatsApp. Your appointment time will be agreed directly with Dr. Khatri.'}</p>
+        {!live && <a className="editorial-button" id="booking-whatsapp-handoff" href={whatsappHref} target="_blank" rel="noopener noreferrer">Open WhatsApp with my details</a>}
+        <button type="button" className="booking-back" onClick={() => goTo('details')}>Edit details</button>
         <button type="button" className="booking-back" onClick={reset}>Start Again</button>
       </div>
     );
   }
 
   return (
-    <div data-booking-demo={!live || undefined}>
+    <div data-booking-channel={live ? 'email' : 'whatsapp'}>
       <ol className="booking-progress" aria-label="Booking steps">
         <li aria-current={step === 'schedule' ? 'step' : undefined}><span aria-hidden="true">{step === 'details' ? '✓' : '1'}</span>Schedule</li>
         <li aria-current={step === 'details' ? 'step' : undefined}><span aria-hidden="true">2</span>Your details</li>
@@ -72,13 +83,13 @@ export default function ConsultationPreview() {
         ) : (
           <>
             <p className="booking-selection">{day} · {time} Pakistan time</p>
-            {!live && <p className="booking-demo-note">Demo · Use fictional details.</p>}
+            {!live && <p className="booking-demo-note">Next, open WhatsApp to review and send your details.</p>}
             <fieldset disabled={state !== 'idle'}>
               <label>Full name<input id="appointment-name" required maxLength={100} autoComplete={live?'name':'off'} value={name} onChange={e=>setName(e.target.value)} /></label>
               <label>Phone number with country code<input id="appointment-phone" type="tel" required maxLength={24} autoComplete={live?'tel':'off'} value={phone} onChange={e=>setPhone(e.target.value)} /></label>
               <label>Booking question (optional)<input maxLength={300} value={query} onChange={e=>setQuery(e.target.value)} placeholder="For example, how do I join the call?" /></label>
               <small>Please keep medical details for the consultation.</small>
-              <label className="booking-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} />I agree to be contacted about this consultation.</label>
+              <label className="booking-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} />{live ? 'I agree to be contacted about this consultation.' : 'I agree to share my name, phone number, preferred time and booking question with Dr. Khatri through WhatsApp.'}</label>
             </fieldset>
             {state === 'error' ? (
               <p role="alert">Receipt could not be confirmed. Please contact the practice below.</p>
