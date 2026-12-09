@@ -46,7 +46,6 @@ export default function Home() {
             <p className="studio-credentials">{business.credentials.join(' · ')}</p>
             <Link to="/about" className="editorial-text-link hero-about">Get to know Dr. Khatri <ArrowIcon /></Link>
           </div>
-          <span className="hero-art-label">Illustrative model · AI-generated</span>
         </div>
         <div className="editorial-container">
           <dl className="practice-facts">
