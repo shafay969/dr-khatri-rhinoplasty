@@ -387,10 +387,13 @@ def run_monitor(max_urls: int = 30, previous: dict | None = None) -> dict:
               "No Core Web Vitals or Lighthouse score measured; HTTP elapsed time is not LCP/INP/CLS.",
               "Phone/WhatsApp checks are syntax only; no external service request, call or message is sent.",
               "Unknown production commit; repository HEAD is not deployment proof."]}
-    def issue(priority, message): report["issues"].append({"priority": priority, "message": message})
+    def issue(priority, message, kind="site"):
+        report["issues"].append({"priority": priority, "message": message, "kind": kind})
     fetcher = Fetcher()
     tls = report["tls"] = tls_check()
-    if not tls["verified"]: issue("P0" if tls.get("measurement_complete") else "P1", tls.get("error", "TLS measurement incomplete"))
+    if not tls["verified"]:
+        measured = tls.get("measurement_complete", False)
+        issue("P0" if measured else "P1", tls.get("error", "TLS measurement incomplete"), "site" if measured else "measurement")
     elif tls["days_remaining"] < 21: issue("P1", "TLS certificate expires in fewer than 21 days")
     robots = fetcher.get(ORIGIN + "/robots.txt")
     robots_valid = robots["status"] == 200 and not robots["error"] and not re.match(r"\s*<(?:!doctype|html)", robots["body"], re.I)
@@ -400,57 +403,72 @@ def run_monitor(max_urls: int = 30, previous: dict | None = None) -> dict:
     for entry in robot_parser.site_maps() or []:
         try: safe_sitemaps.append(allowed_url(entry))
         except UnsafeURL: rejected_sitemaps += 1
-    report["robots"] = {"status": robots["status"], "valid": bool(robots_valid), "error": robots["error"], "sitemaps": safe_sitemaps, "rejected_sitemap_count": rejected_sitemaps}
-    if robots["status"] != 200 or robots["error"]: issue("P1", "robots.txt unavailable or incomplete measurement")
+    robots_measured = robots["status"] is not None and not robots["error"]
+    report["robots"] = {"status": robots["status"], "valid": bool(robots_valid), "measurement_complete": robots_measured, "error": robots["error"], "sitemaps": safe_sitemaps, "rejected_sitemap_count": rejected_sitemaps}
+    if not robots_measured: issue("P1", "robots.txt measurement incomplete; availability unknown", "measurement")
+    elif robots["status"] != 200: issue("P1", "robots.txt returned HTTP " + str(robots["status"]))
     elif not robots_valid: issue("P1", "robots.txt returned HTML instead of robots directives")
     if rejected_sitemaps: issue("P1", "robots.txt contains sitemap URLs outside the monitor's safe production policy; destinations omitted")
     if robots_valid and ORIGIN + "/sitemap.xml" not in report["robots"]["sitemaps"]: issue("P2", "Production sitemap not declared in robots.txt")
     sitemap = fetcher.get(ORIGIN + "/sitemap.xml")
     urls = []
+    sitemap_incomplete = bool(sitemap["error"]) or sitemap["status"] is None
     report["sitemap"] = {"status": sitemap["status"], "valid": False, "error": sitemap["error"]}
     try:
         if sitemap["status"] != 200 or sitemap["error"]: raise ValueError("Sitemap request failed")
         kind, entries = parse_sitemap(sitemap["body"])
         if kind == "sitemapindex":
-            if len(entries) > 5: raise ValueError("Sitemap index exceeds five-child bound; incomplete measurement")
+            if len(entries) > 5:
+                sitemap_incomplete = True
+                raise ValueError("Sitemap index exceeds five-child bound; incomplete measurement")
             for entry in entries:
                 child = fetcher.get(entry)
-                if child["status"] != 200 or child["error"]: raise ValueError("Child sitemap request failed")
+                if child["status"] != 200 or child["error"]:
+                    sitemap_incomplete = bool(child["error"]) or child["status"] is None
+                    raise ValueError("Child sitemap request failed")
                 child_kind, child_urls = parse_sitemap(child["body"])
-                if child_kind != "urlset": raise ValueError("Nested sitemap indexes exceed monitoring scope")
+                if child_kind != "urlset":
+                    sitemap_incomplete = True
+                    raise ValueError("Nested sitemap indexes exceed monitoring scope")
                 urls.extend(child_urls)
         else: urls = entries
         if len(urls) != len(set(urls)): raise ValueError("Duplicate URLs across sitemaps")
         report["sitemap"].update(valid=True, url_count=len(urls))
     except (ValueError, UnsafeURL) as exc:
         report["sitemap"]["error"] = str(exc)
-        issue("P1", ("Sitemap measurement incomplete: " if sitemap["error"] or sitemap["status"] is None else "Invalid/unavailable sitemap: ") + str(exc))
+        issue("P1", ("Sitemap measurement incomplete: " if sitemap_incomplete else "Invalid/unavailable sitemap: ") + str(exc), "measurement" if sitemap_incomplete else "site")
+    report["sitemap"]["measurement_complete"] = not sitemap_incomplete
     candidates = list(dict.fromkeys([ORIGIN + p for p in IMPORTANT_PATHS] + urls))
     if len(candidates) > max_urls:
-        issue("P2", "Crawl truncated at configured page limit; measurement incomplete")
+        issue("P2", "Crawl truncated at configured page limit; measurement incomplete", "measurement")
     for url in candidates[:max_urls]:
         page = page_analysis(url, fetcher.get(url))
         page["robots_allows_googlebot"] = robot_parser.can_fetch("Googlebot", url) if robots_valid else None
         if page["robots_allows_googlebot"] is False: page["issues"].append("Googlebot blocked by robots.txt")
         report["pages"].append(page)
         for message in page["issues"]:
-            issue("P0" if "NOINDEX" in message or "Googlebot blocked" in message else "P1", url + ": " + message)
-    title_counts = Counter(p["title"] for p in report["pages"] if p["title"])
-    description_counts = Counter(p["description"] for p in report["pages"] if p["description"])
+            kind = "site" if page["http_measurement_complete"] or message == "Googlebot blocked by robots.txt" else "measurement"
+            issue("P0" if "NOINDEX" in message or "Googlebot blocked" in message else "P1", url + ": " + message, kind)
+    measured_pages = [p for p in report["pages"] if p["http_measurement_complete"] and p["status"] == 200]
+    title_counts = Counter(p["title"] for p in measured_pages if p["title"])
+    description_counts = Counter(p["description"] for p in measured_pages if p["description"])
     if any(n > 1 for n in title_counts.values()): issue("P1", "Duplicate raw HTML titles across monitored routes")
     if any(n > 1 for n in description_counts.values()): issue("P1", "Duplicate raw HTML descriptions across monitored routes")
-    links = sorted({u for p in report["pages"] for u in p["internal_links"]})
-    report["internal_links"] = {"observed": len(links), "checked": 0, "broken": [], "incomplete": len(links) > 40}
+    links = sorted({u for p in measured_pages for u in p["internal_links"]})
+    report["internal_links"] = {"observed": len(links), "checked": 0, "broken": [], "unmeasured": [], "incomplete": len(links) > 40}
     for url in links[:40]:
         linked = fetcher.get(url)
         report["internal_links"]["checked"] += 1
-        if linked["error"] or linked["status"] is None or linked["status"] >= 400:
+        if linked["error"] or linked["status"] is None:
+            report["internal_links"]["unmeasured"].append({"url": url, "status": linked["status"], "error": linked["error"]})
+        elif linked["status"] >= 400:
             report["internal_links"]["broken"].append({"url": url, "status": linked["status"], "error": linked["error"]})
-    if report["internal_links"]["broken"]: issue("P1", "Broken internal links or incomplete HTTP checks detected")
-    if report["internal_links"]["incomplete"]: issue("P2", "Internal link sample truncated at 40 unique URLs")
+    if report["internal_links"]["broken"]: issue("P1", "Broken internal links detected by completed HTTP checks")
+    if report["internal_links"]["unmeasured"]: issue("P1", "Internal link HTTP measurements incomplete; link status unknown", "measurement")
+    if report["internal_links"]["incomplete"]: issue("P2", "Internal link sample truncated at 40 unique URLs", "measurement")
     missing = fetcher.get(ORIGIN + "/__seo-monitor-not-found__")
     report["not_found_probe"] = {"status": missing["status"], "error": missing["error"]}
-    if missing["error"] or missing["status"] is None: issue("P1", "Nonexistent-route HTTP check incomplete; status unknown")
+    if missing["error"] or missing["status"] is None: issue("P1", "Nonexistent-route HTTP check incomplete; status unknown", "measurement")
     elif missing["status"] != 404: issue("P1", "Nonexistent route returned HTTP " + str(missing["status"]) + " instead of 404 (possible SPA soft 404)")
     homepage = fetcher.get(ORIGIN + "/")
     home_headers = homepage["headers"]
@@ -458,10 +476,12 @@ def run_monitor(max_urls: int = 30, previous: dict | None = None) -> dict:
     report["security_headers_present"] = {h: (h in home_headers if home_measured else None) for h in ("strict-transport-security", "x-content-type-options", "referrer-policy", "content-security-policy")}
     if home_measured and not report["security_headers_present"]["x-content-type-options"]: issue("P2", "Homepage lacks X-Content-Type-Options header")
     if homepage["status"] is not None and not homepage["error"] and homepage["status"] >= 500: issue("P0", "Homepage returned server error HTTP " + str(homepage["status"]))
-    report["http_requests"] = fetcher.calls
     marker = fetcher.get(ORIGIN + "/build-info.json")
+    report["http_requests"] = fetcher.calls
     report["production_commit"] = None
     report["build_marker"] = {"status": marker["status"], "verified_format": False}
+    if marker["error"] or marker["status"] is None:
+        issue("P2", "Build marker measurement incomplete; production commit unknown", "measurement")
     if marker["status"] == 200 and not marker["error"]:
         try:
             data = json.loads(marker["body"])
@@ -472,23 +492,45 @@ def run_monitor(max_urls: int = 30, previous: dict | None = None) -> dict:
         except (ValueError, TypeError):
             pass
     if previous and previous.get("origin") == ORIGIN:
-        old = {p["url"]: p for p in previous.get("pages", [])}
-        report["metadata_changes"] = [{"url": p["url"], "fields": [k for k in ("title", "description", "canonicals", "status") if p.get(k) != old[p["url"]].get(k)]} for p in report["pages"] if p["url"] in old]
+        old = {p["url"]: p for p in previous.get("pages", []) if p.get("http_measurement_complete") and p.get("status") == 200}
+        report["metadata_changes"] = [{"url": p["url"], "fields": [k for k in ("title", "description", "canonicals", "status") if p.get(k) != old[p["url"]].get(k)]} for p in measured_pages if p["url"] in old]
         report["metadata_changes"] = [p for p in report["metadata_changes"] if p["fields"]]
     requests_complete = all(not r["error"] for r in fetcher.cache.values()) if hasattr(fetcher, "cache") else all(p["http_measurement_complete"] for p in report["pages"])
-    report["measurement_complete"] = bool(tls.get("measurement_complete", tls["verified"])) and requests_complete and not any("truncated" in i["message"].lower() for i in report["issues"])
-    report["summary"] = {"pages_attempted": len(report["pages"]), "pages_checked": sum(p["http_measurement_complete"] for p in report["pages"]), "issue_count": len(report["issues"]), "priorities": dict(Counter(i["priority"] for i in report["issues"]))}
+    measurement_issues = [i for i in report["issues"] if i["kind"] == "measurement"]
+    site_issues = [i for i in report["issues"] if i["kind"] == "site"]
+    report["measurement_complete"] = bool(tls.get("measurement_complete", tls["verified"])) and requests_complete and not measurement_issues
+    report["measurement_status"] = "complete" if report["measurement_complete"] else "incomplete"
+    report["summary"] = {"pages_attempted": len(report["pages"]), "pages_checked": sum(p["http_measurement_complete"] for p in report["pages"]), "issue_count": len(report["issues"]), "priorities": dict(Counter(i["priority"] for i in report["issues"])),
+                         "site_issue_count": len(site_issues), "measurement_issue_count": len(measurement_issues), "site_priorities": dict(Counter(i["priority"] for i in site_issues)), "measurement_status": report["measurement_status"]}
     return report
 
 
 def markdown_report(report: dict) -> str:
     summary = report["summary"]
-    lines = ["# Dr. Vijay Khatri — public SEO health", "", f"Report ID: {report['report_id']}", f"Measured: {report['measured_at_asia_shanghai']} (UTC+8)", "", f"Pages checked: {summary['pages_checked']}; issues: {summary['issue_count']}", "", "## Findings", ""]
-    lines.extend(f"- **{i['priority']}** {i['message']}" for i in report["issues"])
-    if not report["issues"]: lines.append("No issues found by these bounded checks.")
+    site_issues = [i for i in report["issues"] if i.get("kind", "site") == "site"]
+    measurement_issues = [i for i in report["issues"] if i.get("kind") == "measurement"]
+    complete = report.get("measurement_complete", False)
+    state = "Measurement complete within the stated scope." if complete else "**Measurement incomplete — overall website health is unverified. Measurement failures are not confirmed website failures.**"
+    lines = ["# Dr. Vijay Khatri — public SEO health", "", f"Report ID: {report['report_id']}", f"Measured: {report['measured_at_asia_shanghai']} (UTC+8)", "", state, "",
+             f"Pages checked: {summary['pages_checked']}/{summary['pages_attempted']}; total findings: {summary['issue_count']}; website findings: {len(site_issues)}; measurement findings: {len(measurement_issues)}", "", "## Website findings from completed measurements", ""]
+    lines.extend(f"- **{i['priority']}** {i['message']}" for i in site_issues)
+    if not site_issues:
+        lines.append("No website issues found by these bounded checks." if complete else "No website issues confirmed by available measurements; incomplete checks do not establish a healthy website.")
+    lines += ["", "## Measurement failures and scope limits", ""]
+    lines.extend(f"- **{i['priority']}** {i['message']}" for i in measurement_issues)
+    if not measurement_issues: lines.append("No measurement failures recorded.")
     lines += ["", "## Measurement limits", ""] + ["- " + s for s in report["limitations"]]
     lines += ["- Structured data checks parse raw HTML only. Missing JSON-LD requires rendered inspection; syntax does not establish rich-result eligibility.", "- A scheduled workflow file is not evidence of activation or a successful cloud run.", ""]
     return "\n".join(lines)
+
+
+def monitor_exit_code(report: dict, fail_on_high: bool) -> int:
+    """Keep failed measurements nonzero without treating them as site defects."""
+    if not fail_on_high:
+        return 0
+    if any(i["priority"] in {"P0", "P1"} and i.get("kind", "site") == "site" for i in report["issues"]):
+        return 1
+    return 2 if not report.get("measurement_complete", False) else 0
 
 
 def main() -> int:
@@ -496,7 +538,7 @@ def main() -> int:
     parser.add_argument("--output-dir", default=".seo-private/monitoring")
     parser.add_argument("--previous", type=Path)
     parser.add_argument("--max-urls", type=int, default=30, choices=range(1, 31), metavar="1..30")
-    parser.add_argument("--fail-on-high", action="store_true", help="Exit 1 for P0/P1 findings; reports are still written")
+    parser.add_argument("--fail-on-high", action="store_true", help="Exit 1 for P0/P1 website findings, 2 for incomplete measurement; reports are still written")
     args = parser.parse_args()
     output = Path(args.output_dir).resolve()
     project = Path(__file__).resolve().parents[1]
@@ -510,7 +552,7 @@ def main() -> int:
     (output / (filename + ".json")).write_text(json.dumps(report, indent=2) + "\n")
     (output / (filename + ".md")).write_text(markdown_report(report))
     print(json.dumps({"report_id": filename, "output_dir": str(output), **report["summary"]}))
-    return int(args.fail_on_high and any(i["priority"] in {"P0", "P1"} for i in report["issues"]))
+    return monitor_exit_code(report, args.fail_on_high)
 
 
 if __name__ == "__main__":

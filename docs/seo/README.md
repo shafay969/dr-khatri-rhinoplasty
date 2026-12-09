@@ -22,6 +22,8 @@ python3 -m unittest discover -s scripts -p 'test_*.py'
 
 `npm run build` type-checks, builds and prerenders the site. `npm run test:seo` checks generated route/SEO behavior. The Python suite tests monitoring logic. Use `npm run monitor:seo` for a read-only live-site check; inspect the script’s options for artifact destinations. Record observed output and the tested commit, not merely the intended commands.
 
+The monitor distinguishes confirmed website findings from failed measurements. With `--fail-on-high`, exit code `1` means a confirmed P0/P1 website finding; `2` means incomplete measurement without a confirmed high-priority website finding. Both require investigation. Read `measurement_complete`, `summary.site_issue_count` and `summary.measurement_issue_count` before reporting site health; a blocked measurement is not evidence of an outage.
+
 Also inspect mobile and desktop navigation, rendering, gallery controls and consultation links in a browser. Do not submit appointments or contact real patients during QA. Check unknown routes at the hosting layer for an actual 404. Syntactically valid schema is not proof of medical accuracy or eligibility for a particular Google result.
 
 ## Release and rollback
