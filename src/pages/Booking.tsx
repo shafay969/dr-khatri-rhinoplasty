@@ -13,7 +13,7 @@ export default function Booking() {
           <p>Online with Dr. Vijay Khatri. He’ll contact you to confirm your time.</p>
         </div>
         <div className="consultation-contact">
-          {import.meta.env.VITE_APPOINTMENT_REQUESTS_ENABLED === 'true' ? <ConsultationPreview /> : <div className="booking-form"><h2>Arrange your online consultation</h2><p>Contact Dr. Khatri on WhatsApp to agree on a time and receive the joining details.</p><a className="editorial-button" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Book through WhatsApp</a></div>}
+          <ConsultationPreview />
           <p className="booking-help">Questions? <a id="booking-submit-btn" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Message on WhatsApp</a> or <a id="booking-call-now" href={`tel:${business.telephone}`}>call {PHONE_DISPLAY}</a>.</p>
         </div>
       </section>
