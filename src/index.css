@@ -648,5 +648,3 @@ article p.font-sans { font-size: 1.0625rem; line-height: 1.8; }
  .editorial-hero .hero-layout { min-height: 440px; }
  .hero-layout .studio-profile-study { height: 300px; }
 }
-
-.hero-art-label { position: absolute; right: 16px; bottom: 8px; color: #203e60; font-size: 10px; }
