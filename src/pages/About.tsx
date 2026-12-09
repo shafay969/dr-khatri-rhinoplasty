@@ -1,224 +1,108 @@
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import SEO, { SITE_URL } from '../components/layout/SEO';
 import Timeline from '../components/ui/Timeline';
 import { credentials } from '../data/stats';
 import { business } from '../data/business';
-
-// PLACEHOLDER — all bio content, numbers, and credential items below are demo placeholders
-// Replace with verified client information before launch
+import { doctorIdentity } from '../data/identity';
 
 export default function About() {
   return (
     <div className="pt-20">
       <SEO
-        title="About Dr. Vijay Khatri | Rhinoplasty Surgeon Karachi"
-        description="Meet Dr. Vijay Khatri — FCPS (CPSP) & MRCS (UK) certified, 14+ years in practice, specializing in Piezo (Harmonic) Rhinoplasty at MidCiti Hospital, Karachi."
+        title="Dr. Vijay Kumar Khatri | About the Karachi Surgeon"
+        description="Meet Dr. Vijay Kumar Khatri, known as Dr. Vijay Khatri. Online rhinoplasty consultations in Karachi; surgery only at MidCiti Hospital."
         path="/about"
         jsonLd={{
           '@context': 'https://schema.org',
-          '@type': 'Physician',
-          name: business.legalName,
-          honorificPrefix: 'Dr.',
+          '@type': 'ProfilePage',
+          '@id': `${SITE_URL}/about#profile`,
           url: `${SITE_URL}/about`,
-          medicalSpecialty: 'Otolaryngologic',
-          knowsAbout: ['Rhinoplasty', 'Piezo (Harmonic) Rhinoplasty', 'Facial Plastic Surgery'],
-          hasCredential: business.credentials.map((name) => ({
-            '@type': 'EducationalOccupationalCredential',
-            credentialCategory: 'certification',
-            name,
-          })),
-          worksFor: {
-            '@type': 'Hospital',
-            name: business.hospital.name,
-            address: {
-              '@type': 'PostalAddress',
-              addressLocality: business.hospital.addressLocality,
-              addressRegion: business.hospital.addressRegion,
-              addressCountry: 'PK',
-            },
+          name: `About ${business.legalName}`,
+          mainEntity: doctorIdentity,
+          primaryImageOfPage: {
+            '@type': 'ImageObject',
+            contentUrl: `${SITE_URL}${business.portrait}`,
+            caption: business.legalName,
+            width: 800,
+            height: 1157,
           },
-          sameAs: ['https://instagram.com/vijay.k.khatri'],
         }}
       />
-      {/* ── PAGE HERO ── */}
-      <section className="py-20 md:py-28 bg-charcoal relative overflow-hidden">
-        <div className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: 'radial-gradient(circle at 1px 1px, #B06A76 1px, transparent 0)',
-            backgroundSize: '32px 32px',
-          }}
-        />
-        <div className="relative z-10 max-w-7xl mx-auto px-5 md:px-8 lg:px-12 text-center">
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.1 }}
-            className="section-label"
-          >
-            Meet the Surgeon
-          </motion.span>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="font-serif text-4xl md:text-5xl lg:text-6xl text-white mt-3"
-          >
-            Dr. Vijay Khatri
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.35 }}
-            className="font-sans text-white/50 mt-3 tracking-widest text-xs uppercase"
-          >
-            Facial Plastic &amp; Reconstructive Surgeon · Karachi
-          </motion.p>
-        </div>
-      </section>
-
-      {/* ── BIO SECTION ── */}
-      <section className="py-20 md:py-28 bg-paper">
+      <section className="py-16 md:py-24 bg-charcoal">
         <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-start">
-            {/* Doctor photo */}
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="relative"
-            >
-              <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-charcoal/10 shadow-card-hover relative">
-                <img
-                  src="/doctor/portrait.webp"
-                  alt="Dr. Vijay Khatri — Rhinoplasty Surgeon, Karachi"
-                  className="w-full h-full object-cover"
-                  decoding="async"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.style.display = 'none';
-                    const parent = target.parentElement;
-                    if (parent && !parent.querySelector('.photo-placeholder')) {
-                      const placeholder = document.createElement('div');
-                      placeholder.className = 'photo-placeholder absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-charcoal via-charcoal/90 to-[#0A121C]';
-                      placeholder.innerHTML = '<div class="w-20 h-20 rounded-full bg-clay/20 flex items-center justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="#B06A76" stroke-width="1.5" class="w-10 h-10"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div><p class="font-sans text-white/40 text-xs tracking-widest uppercase text-center px-6">Doctor photo<br/>place here</p>';
-                      parent.appendChild(placeholder);
-                    }
-                  }}
-                />
-              </div>
+          <span className="section-label">Meet the surgeon · Karachi</span>
+          <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-white mt-4 text-balance">
+            {business.legalName}
+          </h1>
+          <p className="font-sans text-white/80 mt-5 text-base md:text-lg">Known as Dr. Vijay Khatri</p>
+        </div>
+      </section>
 
-              {/* Gold accent card */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.4, type: 'spring' }}
-                className="absolute -bottom-6 -right-6 bg-clay text-charcoal rounded-2xl p-5 shadow-clay hidden md:block"
-              >
-                {/* PLACEHOLDER — stat for demo */}
-                <p className="font-serif text-3xl font-bold">500+</p>
-                <p className="font-sans text-xs font-semibold mt-0.5 opacity-70 uppercase tracking-wide">Procedures</p>
-              </motion.div>
-            </motion.div>
-
-            {/* Bio text */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="flex flex-col gap-6"
-            >
-              <div>
-                <span className="section-label">Background</span>
-                <h2 className="section-title mt-2 mb-6">
-                  Precision. Artistry. <span className="gradient-text">South Asian Expertise.</span>
-                </h2>
-              </div>
-
-              {/* Bio — verbatim from brief */}
-              {/* PLACEHOLDER — bio copy provided by client for demo. Replace/verify before launch */}
-              <div className="flex flex-col gap-5 font-sans text-muted leading-relaxed">
-                <p>
-                  Dr. Vijay Khatri is a Karachi-based facial plastic and reconstructive surgeon
-                  specializing in rhinoplasty using techniques refined through training in Turkey —
-                  home to some of the world's most respected rhinoplasty practices. With a foundation
-                  in ear, nose, and throat (ENT) surgery, Dr. Khatri brings a rare combination of
-                  functional surgical precision and aesthetic artistry to every procedure, so patients
-                  don't just love how they look — they breathe and feel better too.
-                </p>
-                <p>
-                  Over 14+ years of practice, Dr. Khatri has performed hundreds of primary and revision
-                  rhinoplasty procedures, building a reputation for natural-looking results that respect
-                  each patient's own facial harmony rather than forcing a single "ideal" template onto
-                  every face. His approach blends the structural techniques popularized by leading
-                  Turkish surgeons with a close understanding of South Asian facial anatomy — a
-                  combination not commonly found among surgeons practicing in Pakistan.
-                </p>
-                <p>
-                  Dr. Khatri's philosophy is simple: every nose is different, and a good result should
-                  look like it was always meant to be there. Patients who travel to Turkey for
-                  rhinoplasty do so for technique and artistry — Dr. Khatri brings that same standard
-                  home to Karachi, without the cost, travel, or recovery logistics of an international
-                  trip.
-                </p>
-              </div>
-
-              {/* Philosophy highlights */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                {[
-                  { icon: '🎯', label: 'Precision', note: 'Structural technique' }, // PLACEHOLDER
-                  { icon: '🌿', label: 'Natural', note: 'Harmony-first results' }, // PLACEHOLDER
-                  { icon: '🫁', label: 'Functional', note: 'Form + airway' }, // PLACEHOLDER
-                ].map((item) => (
-                  <div key={item.label} className="flex flex-col items-center text-center gap-2 p-4 bg-white rounded-xl shadow-card">
-                    <span className="text-2xl">{item.icon}</span>
-                    <p className="font-serif text-sm font-semibold text-charcoal">{item.label}</p>
-                    <p className="font-sans text-xs text-muted">{item.note}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link to="/booking" className="btn-primary">Book a Consultation</Link>
-                <Link to="/rhinoplasty" className="btn-secondary">Learn the Technique</Link>
-              </div>
-            </motion.div>
+      <section className="py-16 md:py-24 bg-paper" aria-labelledby="doctor-introduction">
+        <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-12 grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
+          <figure className="max-w-md w-full mx-auto lg:mx-0">
+            <div className="rounded-2xl overflow-hidden bg-white border border-charcoal/10 shadow-card">
+              <img src={business.portrait} alt={business.legalName} width={800} height={1157}
+                className="w-full h-auto" fetchPriority="high" decoding="async" />
+            </div>
+            <figcaption className="font-sans text-sm text-muted mt-4">{business.legalName} · Karachi, Pakistan</figcaption>
+          </figure>
+          <div id="doctor" className="flex flex-col gap-6">
+            <div>
+              <span className="section-label">About Dr. Vijay Khatri</span>
+              <h2 id="doctor-introduction" className="section-title mt-3">Who is Dr. Vijay Khatri?</h2>
+            </div>
+            <p className="font-sans text-muted text-lg leading-relaxed">
+              Dr. Vijay Kumar Khatri, known professionally as Dr. Vijay Khatri, is based in Karachi, Pakistan,
+              and offers online rhinoplasty consultations. He operates only at MidCiti Hospital, Karachi.
+            </p>
+            <dl className="divide-y divide-charcoal/10 border-y border-charcoal/10 font-sans">
+              {[
+                ['Credentials', business.credentials.join(' · ')],
+                ['In practice since', String(business.practicingSince)],
+                ['Consultations', 'Online consultations only'],
+                ['Operating hospital', `${business.hospital.role} · ${business.hospital.name}, Karachi`],
+              ].map(([label, value]) => (
+                <div key={label} className="py-4 grid sm:grid-cols-[9rem_1fr] gap-1 sm:gap-4">
+                  <dt className="text-muted text-sm">{label}</dt>
+                  <dd className="text-charcoal text-sm leading-relaxed font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="font-sans text-muted leading-relaxed">
+              Dr. Khatri does not hold clinic consultations. Please contact the practice to arrange an
+              online consultation before making plans to visit the hospital.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/booking" className="btn-primary">Book your consultation now</Link>
+              <Link to="/contact" className="btn-secondary">Contact the Practice</Link>
+            </div>
+            <a href={business.instagram} target="_blank" rel="noopener noreferrer"
+              className="font-sans text-sm text-charcoal underline underline-offset-4 self-start">
+              Dr. Vijay Khatri on Instagram · @vijay.k.khatri
+            </a>
           </div>
         </div>
       </section>
 
-      {/* ── TIMELINE ── */}
-      <section className="py-24 bg-white">
+      <section className="py-20 bg-white" aria-labelledby="professional-background">
         <div className="max-w-6xl mx-auto px-5 md:px-8 lg:px-12">
-          <div className="text-center mb-16">
-            <span className="section-label">Journey</span>
-            <h2 className="section-title mt-2">
-              {/* PLACEHOLDER */}
-              Credentials &amp; Milestones
-            </h2>
-            <p className="section-subtitle mt-4 max-w-md mx-auto">
-              {/* PLACEHOLDER — copy for demo only */}
-              A surgical career built on precision training, continuous learning, and a commitment
-              to bringing world-class technique to Karachi.
-            </p>
+          <div className="text-center mb-12">
+            <span className="section-label">Professional background</span>
+            <h2 id="professional-background" className="section-title mt-3">Credentials &amp; practice</h2>
           </div>
-
           <Timeline items={credentials} />
         </div>
       </section>
 
-      {/* ── CTA ── */}
-      <section className="py-20 bg-paper">
+      <section className="py-16 md:py-20 bg-paper">
         <div className="max-w-3xl mx-auto px-5 text-center">
-          <h2 className="section-title mb-5">Ready to Take the First Step?</h2>
-          <p className="section-subtitle mb-8">
-            {/* PLACEHOLDER — CTA copy for demo */}
-            Book a consultation with Dr. Khatri and discover what's possible.
-          </p>
-          <Link to="/booking" className="btn-primary text-base px-8 py-4">Book Your Consultation</Link>
+          <h2 className="section-title mb-5">Explore your questions before a consultation</h2>
+          <p className="section-subtitle mb-8">Read about rhinoplasty, browse common questions, or contact the practice.</p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link to="/rhinoplasty" className="btn-primary">Rhinoplasty in Karachi</Link>
+            <Link to="/faq" className="btn-secondary">Frequently Asked Questions</Link>
+          </div>
         </div>
       </section>
     </div>

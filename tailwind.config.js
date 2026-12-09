@@ -7,33 +7,33 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: '#FBF8F5',
-        charcoal: '#16283D',
+        paper: '#F7FAFF',
+        charcoal: '#13375C',
         clay: {
-          DEFAULT: '#B06A76',
-          light: '#E3B8BF',
-          dark: '#7A424C',
+          DEFAULT: '#37658F',
+          light: '#C9DFF3',
+          dark: '#24527D',
         },
         sage: {
-          DEFAULT: '#33544C',
+          DEFAULT: '#305477',
           light: '#6C8C82',
-          dark: '#1F332E',
+          dark: '#163657',
         },
-        muted: '#5B6B78',
+        muted: '#4C627B',
         surface: '#FFFFFF',
       },
       fontFamily: {
-        serif: ['"Playfair Display"', 'Georgia', 'serif'],
-        sans: ['Inter', 'Manrope', 'system-ui', 'sans-serif'],
+        serif: ['"DM Serif Display"', 'Georgia', 'serif'],
+        sans: ['"DM Sans"', 'Arial', 'system-ui', 'sans-serif'],
       },
       animation: {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'bounce-slow': 'bounce 2s infinite',
       },
       backgroundImage: {
-        'clay-gradient': 'linear-gradient(135deg, #B06A76 0%, #E3B8BF 50%, #B06A76 100%)',
-        'sage-gradient': 'linear-gradient(135deg, #33544C 0%, #6C8C82 50%, #33544C 100%)',
-        'dark-gradient': 'linear-gradient(135deg, #16283D 0%, #0A121C 100%)',
+        'clay-gradient': 'linear-gradient(135deg, #37658F 0%, #C9DFF3 50%, #37658F 100%)',
+        'sage-gradient': 'linear-gradient(135deg, #305477 0%, #6C8C82 50%, #305477 100%)',
+        'dark-gradient': 'linear-gradient(135deg, #13375C 0%, #101512 100%)',
       },
       boxShadow: {
         'clay': '0 4px 24px rgba(176, 106, 118, 0.25)',

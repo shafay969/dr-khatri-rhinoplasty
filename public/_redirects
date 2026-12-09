@@ -1,2 +1,5 @@
+# Preserve links to the previous portrait asset.
+/doctor/dr-vijay-khatri.jpg /doctor/portrait.webp 301
+
 # Netlify serves prerendered route files first; unknown paths are genuine 404s.
 /* /404.html 404

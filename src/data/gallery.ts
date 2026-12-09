@@ -47,6 +47,20 @@ export const galleryPairs: GalleryPair[] = [
     after: '/gallery/nose-6-after.webp',
     label: 'Primary Rhinoplasty',
   },
+  {
+    id: 'testimonial-front',
+    category: 'rhinoplasty',
+    before: '/testimonials/abdullah-front-before-framed.webp',
+    after: '/testimonials/abdullah-front-after-framed.webp',
+    label: 'Front View',
+  },
+  {
+    id: 'testimonial-profile',
+    category: 'rhinoplasty',
+    before: '/testimonials/abdullah-profile-before-framed.webp',
+    after: '/testimonials/abdullah-profile-after-framed.webp',
+    label: 'Side Profile',
+  },
 ];
 
 // Teaser pairs shown on the Home page (first 3)

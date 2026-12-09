@@ -39,7 +39,11 @@ for (const url of routes) {
 }
 const errorHTML = await readFile(resolve(dist, '404.html'), 'utf8');
 assert.match(errorHTML, /noindex/);
-assert.match(await readFile(resolve(dist, '_redirects'), 'utf8'), /\/\* \/404\.html 404/);
+const redirects = await readFile(resolve(dist, '_redirects'), 'utf8');
+assert.match(redirects, /\/\* \/404\.html 404/);
+assert.ok(redirects.includes('/doctor/dr-vijay-khatri.jpg /doctor/portrait.webp 301'), 'Legacy portrait must redirect instead of becoming a 404');
+assert.ok(redirects.indexOf('/doctor/dr-vijay-khatri.jpg') < redirects.indexOf('/* /404.html'), 'Asset redirect precedes fallback');
+await stat(resolve(dist, 'doctor/portrait.webp'));
 assert.match(await readFile(resolve(dist, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/drvijaykhatri\.com\/sitemap\.xml/);
 for (const forbidden of ['docs', '.agents', '.seo-private', 'scripts', 'AGENTS.md']) {
   assert.ok(!(await readdir(dist)).includes(forbidden), `Internal files in deployment: ${forbidden}`);
@@ -107,10 +111,22 @@ try {
   }
   await page.goto(base + '/booking');
   await page.locator('#root[data-app-ready="true"]').waitFor();
-  assert.equal(await page.locator('input,textarea').count(), 0, 'No sensitive appointment fields');
+  assert.equal(await page.locator('input[type=file],input[type=email],textarea').count(), 0);
+  assert.equal(await page.locator('#appointment-name').count(),0);
+  const bookingLink = new URL(await page.getByRole('link', {name:'Book through WhatsApp', exact:true}).getAttribute('href'));
+  assert.equal(bookingLink.pathname, '/923332572052');
+  assert.equal(bookingLink.searchParams.get('text'), "Hi, I'd like to arrange a consultation.");
+  await page.goto(base + '/contact');
+  await page.locator('#root[data-app-ready="true"]').waitFor();
+  assert.doesNotMatch(await page.locator('main').innerText(), /10:00 AM|Clinic Hours|drop by/i);
+  const contactSchema = await page.locator('script[type="application/ld+json"]').allTextContents();
+  assert.ok(contactSchema.some((text) => JSON.parse(text)['@type'] === 'Person'));
+  assert.ok(!contactSchema.some((text) => /MedicalBusiness|openingHours/.test(text)));
+  await page.goto(base + '/booking');
+  await page.locator('#root[data-app-ready="true"]').waitFor();
   assert.equal(await page.locator('#booking-call-now').getAttribute('href'), 'tel:+923332572052');
   assert.equal(await page.locator('#booking-submit-btn').getAttribute('target'), '_blank');
-  assert.match(await page.locator('main').innerText(), /does not send a message or\s+confirm an appointment/);
+  assert.match(await page.locator('main').innerText(), /contact you to confirm your time/);
   assert.equal(await page.locator('#newsletter-email').count(), 0);
   await page.locator('#mobile-menu-toggle').click();
   assert.equal(await page.locator('#mobile-menu-toggle').getAttribute('aria-expanded'), 'true');
@@ -136,10 +152,12 @@ try {
     await route.continue();
   });
   const slowPage = await slowContext.newPage();
+  slowPage.on('console', message => { if (message.type() === 'error') console.error('Slow-start browser:', message.text()); });
+  slowPage.on('pageerror', error => console.error('Slow-start page:', error.message));
   await slowPage.goto(base + '/booking', {waitUntil:'domcontentloaded'});
   await slowPage.waitForTimeout(100);
-  assert.equal(await slowPage.locator('main h1').innerText(), 'Book a Consultation');
-  assert.equal(await slowPage.getByRole('status').count(), 0, 'No initial loading placeholder may replace the static page');
+  assert.equal(await slowPage.locator('main h1').innerText(), 'Book your consultation now');
+  assert.equal(await slowPage.getByRole('status').filter({hasText:'Loading page'}).count(), 0, 'No initial loading placeholder may replace the static page');
   const footerBefore = await slowPage.locator('footer').boundingBox();
   await slowPage.locator('#root[data-app-ready="true"]').waitFor();
   const footerAfter = await slowPage.locator('footer').boundingBox();

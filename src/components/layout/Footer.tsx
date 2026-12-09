@@ -14,7 +14,7 @@ const quickLinks = [
   { to: '/testimonials', label: 'Testimonials' },
   { to: '/blog', label: 'The Journal' },
   { to: '/faq', label: 'FAQs' },
-  { to: '/booking', label: 'Book Consultation' },
+  { to: '/booking', label: 'Consultation' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -38,7 +38,7 @@ function WhatsAppIcon() {
 
 export default function Footer() {
   return (
-    <footer className="bg-charcoal text-white">
+    <footer className="site-footer bg-charcoal text-white">
       <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-12 pt-16 pb-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           {/* Brand */}
@@ -47,9 +47,9 @@ export default function Footer() {
             <p className="text-clay text-xs tracking-[0.18em] uppercase font-sans mb-5">
               Rhinoplasty · Karachi
             </p>
-            <p className="font-sans text-white/50 text-sm leading-relaxed max-w-xs">
-              {/* PLACEHOLDER — replace with verified clinic tagline before launch */}
-              Turkish-trained rhinoplasty expertise — natural results that respect your face.
+            <p className="font-sans text-white/80 text-sm leading-relaxed max-w-xs">
+              Online rhinoplasty consultations with Dr. Vijay Kumar Khatri in Karachi.
+              Surgery only at MidCiti Hospital.
             </p>
             <div className="flex items-center gap-4 mt-6">
               <a
@@ -58,7 +58,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 aria-label="Instagram"
                 id="footer-instagram-link"
-                className="text-white/50 hover:text-clay transition-colors duration-200"
+                className="text-white/80 hover:text-clay-light transition-colors duration-200"
               >
                 <InstagramIcon />
               </a>
@@ -68,7 +68,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
                 id="footer-whatsapp-link"
-                className="text-white/50 hover:text-green-400 transition-colors duration-200"
+                className="text-white/80 hover:text-green-400 transition-colors duration-200"
               >
                 <WhatsAppIcon />
               </a>
@@ -85,7 +85,7 @@ export default function Footer() {
                 <li key={l.to}>
                   <Link
                     to={l.to}
-                    className="font-sans text-sm text-white/50 hover:text-clay transition-colors duration-200"
+                    className="font-sans text-sm text-white/80 hover:text-clay-light transition-colors duration-200"
                   >
                     {l.label}
                   </Link>
@@ -101,13 +101,14 @@ export default function Footer() {
             </p>
             <ul className="flex flex-col gap-3">
               <li>
-                <p className="font-sans text-sm text-white/50 leading-relaxed">
+                <p className="font-sans text-sm text-white/80 leading-relaxed">
+                  Online consultations · Surgery only at<br />
                   MidCiti Hospital, near National Stadium,<br />
                   Gulshan-e-Iqbal, Karachi
                 </p>
               </li>
               <li>
-                <a href={`tel:${business.telephone}`} className="font-sans text-sm text-white/50 hover:text-clay transition-colors duration-200">
+                <a href={`tel:${business.telephone}`} className="font-sans text-sm text-white/80 hover:text-clay-light transition-colors duration-200">
                   +92 333 2572052
                 </a>
               </li>
@@ -118,11 +119,11 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-3">
-          <p className="font-sans text-xs text-white/30">
+          <p className="font-sans text-xs text-white/80">
             © {new Date().getFullYear()} Dr. Vijay Khatri. All rights reserved.
           </p>
-          <p className="font-sans text-xs text-white/20">
-            Results may vary. All testimonials and statistics are for demonstration purposes.
+          <p className="font-sans text-xs text-white/80">
+            Individual experiences vary. Website information does not replace a consultation.
           </p>
         </div>
       </div>
