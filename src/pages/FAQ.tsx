@@ -1,53 +1,34 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import SEO from '../components/layout/SEO';
 import { faqs } from '../data/faqs';
 
-function FAQItem({ faq, isOpen, onToggle }: { faq: (typeof faqs)[number]; isOpen: boolean; onToggle: () => void }) {
+function FAQItem({ faq, initiallyOpen }: { faq: (typeof faqs)[number]; initiallyOpen: boolean }) {
   return (
-    <div className="bg-white rounded-2xl shadow-card overflow-hidden">
-      <button
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        className="w-full flex items-center justify-between gap-4 text-left px-6 md:px-8 py-6 active:scale-[0.99] transition-transform duration-100"
-      >
+    <details
+      id={faq.id}
+      {...{ name: 'rhinoplasty-faq' }}
+      open={initiallyOpen}
+      className="group bg-white rounded-2xl shadow-card overflow-hidden"
+    >
+      <summary className="w-full flex items-center justify-between gap-4 text-left px-6 md:px-8 py-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-charcoal rounded-2xl">
         <span className="font-serif text-lg md:text-xl text-charcoal font-medium">
           {faq.question}
         </span>
-        <motion.span
-          animate={{ rotate: isOpen ? 45 : 0 }}
-          transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
-          className="shrink-0 w-8 h-8 rounded-full bg-clay/10 flex items-center justify-center text-clay"
-        >
+        <span aria-hidden="true" className="shrink-0 w-8 h-8 rounded-full bg-clay/10 flex items-center justify-center text-clay transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none">
           <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
             <path fillRule="evenodd" d="M10 3a.75.75 0 01.75.75v5.5h5.5a.75.75 0 010 1.5h-5.5v5.5a.75.75 0 01-1.5 0v-5.5h-5.5a.75.75 0 010-1.5h5.5v-5.5A.75.75 0 0110 3z" clipRule="evenodd" />
           </svg>
-        </motion.span>
-      </button>
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            key="content"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
-            className="overflow-hidden"
-          >
-            <p className="font-sans text-charcoal/75 text-sm md:text-base leading-relaxed px-6 md:px-8 pb-7">
-              {faq.answer}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+        </span>
+      </summary>
+      <p className="font-sans text-charcoal/75 text-sm md:text-base leading-relaxed px-6 md:px-8 pb-7">
+        {faq.answer}
+      </p>
+    </details>
   );
 }
 
 export default function FAQ() {
-  const [openId, setOpenId] = useState<string | null>(faqs[0]?.id ?? null);
-
   return (
     <div className="pt-20">
       <SEO
@@ -101,21 +82,23 @@ export default function FAQ() {
         <div className="max-w-3xl mx-auto px-5 md:px-8">
           <div className="flex flex-col gap-4">
             {faqs.map((faq, i) => (
-              <motion.div
-                key={faq.id}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ type: 'spring', bounce: 0, duration: 0.5, delay: i * 0.06 }}
-              >
-                <FAQItem
-                  faq={faq}
-                  isOpen={openId === faq.id}
-                  onToggle={() => setOpenId((current) => (current === faq.id ? null : faq.id))}
-                />
-              </motion.div>
+              <FAQItem key={faq.id} faq={faq} initiallyOpen={i === 0} />
             ))}
           </div>
+          <nav aria-label="Related rhinoplasty information" className="mt-10 pt-8 border-t border-charcoal/10">
+            <h2 className="font-serif text-2xl text-charcoal mb-4">Continue reading</h2>
+            <ul className="grid gap-4 font-sans text-sm md:text-base">
+              {[
+                ['/rhinoplasty', 'Rhinoplasty in Karachi'],
+                ['/blog/rhinoplasty-cost-in-karachi-what-drives-the-price', 'Rhinoplasty costs: what affects the price'],
+                ['/blog/how-to-choose-a-rhinoplasty-surgeon-in-karachi', 'Choosing a rhinoplasty surgeon in Karachi'],
+              ].map(([path, label]) => (
+                <li key={path}>
+                  <Link to={path} className="inline-block py-2 text-charcoal underline underline-offset-4 decoration-charcoal/40 hover:decoration-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-charcoal">{label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </section>
 
