@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import {preview} from 'vite';
 import {chromium} from 'playwright';
 import {readFile} from 'node:fs/promises';
+// Contrast is checked from rendered colors, not a particular class or hex value.
+const luminance=color=>{
+ const channels=color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{const n=v/255;return n<=0.04045?n/12.92:((n+0.055)/1.055)**2.4});
+ return channels[0]*0.2126+channels[1]*0.7152+channels[2]*0.0722;
+};
+async function checkPrimaryContrast(page,label) {
+ const colors=await page.locator('main .btn-primary').evaluateAll(nodes=>nodes.filter(el=>el.getClientRects().length).map(el=>({text:el.textContent.trim(),foreground:getComputedStyle(el).color,background:getComputedStyle(el).backgroundColor})));
+ for(const {text,foreground,background} of colors) {
+  const values=[luminance(foreground),luminance(background)].sort((a,b)=>b-a);
+  assert.ok((values[0]+0.05)/(values[1]+0.05)>=4.5,`Primary CTA contrast: ${label} ${text}`);
+ }
+}
 const server=await preview({preview:{host:'127.0.0.1',port:4194,strictPort:true}});
 const browser=await chromium.launch();const base='http://127.0.0.1:4194';
 try {
@@ -15,6 +27,7 @@ try {
    await p.goto(base+path);await p.locator('#root[data-app-ready=true]').waitFor();
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${width} ${path} overflow`);
    assert.equal(await p.locator('main h1').count(),1);
+   await checkPrimaryContrast(p,`${width}px ${path}`);
   }
  }
  await p.setViewportSize({width:390,height:844});await p.goto(base+'/');
@@ -125,5 +138,5 @@ try {
  await fallback.close();
  const template=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.equal(template.includes('fonts.googleapis.com'),false);
  for(const file of ['dm-sans-latin.woff2','dm-serif-display-latin.woff2'])assert.equal((await p.request.get(base+'/fonts/'+file)).status(),200);
- console.log('PASS: responsive routes, skip link, keyboard/escape/inert navigation, gallery keyboard/native modal/focus restoration/safe image failure, long names, large text, reduced motion and local fonts.');
+ console.log('PASS: responsive routes, skip link, keyboard/escape/inert navigation, gallery keyboard/native modal/focus restoration/safe image failure, long names, large text, reduced motion, primary CTA contrast and local fonts.');
 }finally {await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));}
