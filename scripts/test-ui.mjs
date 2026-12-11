@@ -27,8 +27,58 @@ try {
  await p.keyboard.press('Escape');assert.equal(await p.locator('#mobile-menu-toggle').getAttribute('aria-expanded'),'false');
  assert.equal(await p.locator('main').evaluate(el=>el.inert),false);assert.equal(await p.locator('#mobile-menu-toggle').evaluate(el=>el===document.activeElement),true);
  await p.goto(base+'/gallery');await p.locator('#root[data-app-ready=true]').waitFor();
+ // The gallery must never substitute external or unrelated photos on failure.
+ const externalGalleryImages=[];
+ const recordGalleryImage=request=>{
+  if(request.resourceType()==='image' && new URL(request.url()).origin!==base) externalGalleryImages.push(request.url());
+ };
+ p.on('request',recordGalleryImage);
+ for(const width of [320,390,1440]) {
+  await p.setViewportSize({width,height:844});
+  const opener=p.getByRole('button',{name:'View full size',exact:true}).first();
+  await opener.click();
+  const dialog=p.getByRole('dialog',{name:'Gallery image viewer',exact:true});
+  await dialog.waitFor({state:'visible'});
+  const close=dialog.getByRole('button',{name:'Close lightbox',exact:true});
+  assert.equal(await dialog.evaluate(el=>el.matches(':modal')),true,'Native modal makes background inert');
+  assert.equal(await close.evaluate(el=>el===document.activeElement),true,'Viewer focuses its close control');
+  assert.equal(await p.evaluate(()=>document.body.style.overflow),'hidden');
+  await p.locator('#gallery-tab-all').evaluate(el=>el.focus());
+  assert.equal(await close.evaluate(el=>el===document.activeElement),true,'Background cannot take focus');
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`Viewer overflow ${width}`);
+  assert.equal(await close.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}),true,'Usable visible close target');
+  await p.keyboard.press('Escape');
+  await dialog.waitFor({state:'detached'});
+  assert.equal(await opener.evaluate(el=>el===document.activeElement),true,'Escape restores opener focus');
+  assert.equal(await p.evaluate(()=>document.body.style.overflow),'');
+ }
+ await p.setViewportSize({width:390,height:844});
+ assert.equal(await p.locator('main a[href="/booking"]').count(),1,'Gallery has a contextual consultation link');
+ assert.equal(await p.locator('main a[href="/rhinoplasty"]').count(),1,'Gallery has a contextual service link');
  const slider=p.getByRole('slider').first();await slider.focus();const before=Number(await slider.getAttribute('aria-valuenow'));await p.keyboard.press('ArrowRight');assert.equal(Number(await slider.getAttribute('aria-valuenow')),before+5);await p.keyboard.press('Home');assert.equal(await slider.getAttribute('aria-valuenow'),'2');
+ // Fail only the enlarged photo after opening a healthy comparison.
+ await p.getByRole('button',{name:'View full size',exact:true}).first().click();
+ const unavailableViewer=p.getByRole('dialog',{name:'Gallery image viewer',exact:true});
+ await unavailableViewer.waitFor({state:'visible'});
+ await p.route('**/gallery/unavailable-ui-test.webp',r=>r.fulfill({status:404,body:''}));
+ await unavailableViewer.locator('img').evaluate(el=>{el.src='/gallery/unavailable-ui-test.webp';});
+ await unavailableViewer.getByRole('status').waitFor();
+ assert.equal(await unavailableViewer.locator('img').count(),0,'Failed image is not replaced with invented patient media');
+ assert.deepEqual(externalGalleryImages,[],'Gallery never requests third-party image fallbacks');
+ await unavailableViewer.getByRole('button',{name:'Close lightbox',exact:true}).click();
+ await unavailableViewer.waitFor({state:'detached'});
+ assert.equal(await p.evaluate(()=>document.body.style.overflow),'');
+ await p.unroute('**/gallery/unavailable-ui-test.webp');
+ // A backdrop click also closes the native modal and restores its opener.
+ const backdropOpener=p.getByRole('button',{name:'View full size',exact:true}).first();
+ await backdropOpener.click();
+ const backdropViewer=p.getByRole('dialog',{name:'Gallery image viewer',exact:true});
+ await backdropViewer.click({position:{x:4,y:4}});
+ await backdropViewer.waitFor({state:'detached'});
+ assert.equal(await backdropOpener.evaluate(el=>el===document.activeElement),true);
  await p.route('**/gallery/*',r=>r.fulfill({status:404,body:''}));await p.reload();await p.locator('#root[data-app-ready=true]').waitFor();await p.locator('main img').first().scrollIntoViewIfNeeded();await p.getByText('Comparison images are unavailable.',{exact:true}).first().waitFor();
+ assert.deepEqual(externalGalleryImages,[]);
+ p.off('request',recordGalleryImage);
  await p.unroute('**/gallery/*');
  await p.goto(base+'/booking');await p.locator('#root[data-app-ready=true]').waitFor();
  assert.equal(await p.locator('#floating-whatsapp-btn').count(),0,'No floating overlay on booking');
@@ -75,5 +125,5 @@ try {
  await fallback.close();
  const template=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.equal(template.includes('fonts.googleapis.com'),false);
  for(const file of ['dm-sans-latin.woff2','dm-serif-display-latin.woff2'])assert.equal((await p.request.get(base+'/fonts/'+file)).status(),200);
- console.log('PASS: responsive routes, skip link, keyboard/escape/inert navigation, gallery keyboard/error fallback, long names, large text, reduced motion and local fonts.');
+ console.log('PASS: responsive routes, skip link, keyboard/escape/inert navigation, gallery keyboard/native modal/focus restoration/safe image failure, long names, large text, reduced motion and local fonts.');
 }finally {await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));}

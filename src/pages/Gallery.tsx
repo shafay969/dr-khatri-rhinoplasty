@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import SEO from '../components/layout/SEO';
 import BeforeAfterSlider from '../components/ui/BeforeAfterSlider';
@@ -15,46 +16,61 @@ const tabs: { id: Category; label: string }[] = [
 ];
 
 function LightboxModal({ src, label, onClose }: { src: string; label: string; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
+
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] flex items-center justify-center lightbox-overlay bg-charcoal/90 p-4"
-        onClick={onClose}
-      >
-        <motion.div
-          initial={{ scale: 0.85, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.85, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-          className="relative max-w-lg w-full"
-          onClick={(e) => e.stopPropagation()}
-        >
+    <dialog
+      ref={dialogRef}
+      aria-label="Gallery image viewer"
+      aria-describedby="gallery-lightbox-caption"
+      className="fixed inset-0 m-0 h-[100dvh] w-full max-w-none max-h-none border-0 bg-charcoal/90 p-4 open:flex items-center justify-center"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+    >
+      <div className="relative max-w-lg w-full pt-14">
+        {failed ? (
+          <p role="status" className="flex min-h-48 items-center justify-center rounded-2xl bg-charcoal text-white p-8 text-center font-sans text-sm">
+            This image is unavailable. Please close this view and try another photo.
+          </p>
+        ) : (
           <img
             src={src}
             alt={label}
-            className="w-full rounded-2xl shadow-card-hover"
-            onError={(e) => { (e.target as HTMLImageElement).src = `https://picsum.photos/seed/${src}/600/800`; }}
+            className="w-full max-h-[calc(100dvh-12rem)] object-contain rounded-2xl"
+            onError={() => setFailed(true)}
           />
-          {label && (
-            <div className="mt-3 text-center">
-              <span className="font-sans text-xs tracking-widest uppercase text-white/50">{label}</span>
-            </div>
-          )}
-          <button
-            onClick={onClose}
-            aria-label="Close lightbox"
-            className="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-charcoal border border-white/20 flex items-center justify-center text-white hover:bg-clay hover:text-charcoal transition-colors duration-200"
-          >
-            <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
-              <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
-            </svg>
-          </button>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+        )}
+        <p id="gallery-lightbox-caption" className="mt-3 text-center font-sans text-xs tracking-widest uppercase text-white/80">
+          {label || 'Gallery image'}
+        </p>
+        <button
+          autoFocus
+          type="button"
+          onClick={onClose}
+          aria-label="Close lightbox"
+          className="absolute top-0 right-0 w-11 h-11 rounded-full bg-charcoal border border-white/40 flex items-center justify-center text-white hover:bg-clay transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
+            <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 001.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+          </svg>
+        </button>
+      </div>
+    </dialog>
   );
 }
 
@@ -181,6 +197,16 @@ export default function Gallery() {
             All before/after photos are for demonstration purposes only. Actual patient results
             will be displayed after launch with appropriate consent.
           </motion.p>
+        </div>
+      </section>
+
+      <section className="py-12 md:py-16 bg-white border-t border-charcoal/10" aria-labelledby="gallery-consultation-heading">
+        <div className="max-w-3xl mx-auto px-5 md:px-8 text-center">
+          <h2 id="gallery-consultation-heading" className="section-title mb-6">Talk to Dr. Vijay Khatri</h2>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link to="/booking" className="btn-primary">Book your consultation now</Link>
+            <Link to="/rhinoplasty" className="btn-secondary">Explore rhinoplasty</Link>
+          </div>
         </div>
       </section>
 
