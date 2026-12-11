@@ -848,10 +848,17 @@ const planningGuides = [
 ];
 
 export function getRelatedBlogPosts(post: BlogPost): BlogPost[] {
-  const categories = relatedCategories.find((group) => group.includes(post.category)) ?? [];
+  const categories = relatedCategories.find((group) => group.includes(post.category)) ?? [post.category];
+  const peers = blogPosts.filter((candidate) => categories.includes(candidate.category));
+  const current = peers.findIndex((candidate) => candidate.slug === post.slug);
+  // Rotate within the existing topic group so later articles are not always
+  // dropped by the three-card limit. Reserve room for a related perspective.
+  const rotated = current < 0 ? peers : [...peers.slice(current + 1), ...peers.slice(0, current)];
+  const sameCategory = rotated.filter((candidate) => candidate.category === post.category);
   const candidates = [
-    ...blogPosts.filter((candidate) => candidate.category === post.category),
-    ...blogPosts.filter((candidate) => categories.includes(candidate.category)),
+    ...sameCategory.slice(0, 2),
+    ...rotated.filter((candidate) => candidate.category !== post.category),
+    ...sameCategory.slice(2),
     ...planningGuides.flatMap((slug) => blogPosts.filter((candidate) => candidate.slug === slug)),
   ];
   return [...new Map(candidates.map((candidate) => [candidate.slug, candidate])).values()]

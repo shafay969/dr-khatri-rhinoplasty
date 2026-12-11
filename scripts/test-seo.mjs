@@ -137,6 +137,7 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  const relatedGraph = new Map();
   for (const url of routes) {
     assert.equal((await page.goto(base + url.pathname)).status(), 200);
     await page.locator('#root[data-app-ready="true"]').waitFor();
@@ -145,11 +146,27 @@ try {
     const internal = await page.locator('a[href^="/"]').evaluateAll((links) => links.map((a) => new URL(a.href).pathname));
     const known = new Set(routes.map((item) => item.pathname));
     for (const link of internal) assert.ok(known.has(link) || extname(link), `Unknown internal link ${link} on ${url}`);
+    if (url.pathname.startsWith('/blog/')) {
+      const related = await page.getByRole('heading', {name:'More from The Journal', exact:true})
+        .locator('..').locator('a[href^="/blog/"]').evaluateAll((links) => links.map((link) => new URL(link.href).pathname));
+      assert.equal(related.length, 3, `Three related articles: ${url}`);
+      assert.equal(new Set(related).size, 3, `Unique related articles: ${url}`);
+      assert.ok(!related.includes(url.pathname), `No self-related article: ${url}`);
+      relatedGraph.set(url.pathname, related);
+    }
     for (const href of await page.locator('a[href*="wa.me"]').evaluateAll((links) => links.map((a) => a.href))) {
       const link = new URL(href);
       assert.match(link.pathname, /^\/\d+$/);
       assert.equal(link.searchParams.get('text'), "Hi, I'd like to arrange a consultation.");
     }
+  }
+  for (const target of relatedGraph.keys()) {
+    const incoming = [...relatedGraph].filter(([, links]) => links.includes(target));
+    assert.ok(incoming.length > 0, `Every article has contextual incoming reading links: ${target}`);
+  }
+  for (const slug of ['open-vs-closed-rhinoplasty-explained', 'non-surgical-rhinoplasty-vs-surgery-karachi']) {
+    assert.ok([...relatedGraph].filter(([, links]) => links.includes(`/blog/${slug}`)).length >= 2,
+      `Previously overlooked topic has multiple contextual links: ${slug}`);
   }
   await page.goto(base + '/faq');
   await page.locator('#root[data-app-ready="true"]').waitFor();
@@ -238,7 +255,7 @@ try {
   await page.goto(base + '/booking');
   await page.locator('#root[data-app-ready="true"]').waitFor();
   await page.screenshot({path:resolve(root,'.seo-private/screenshots/booking-mobile.png'),fullPage:true});
-  console.log(`PASS: ${routes.length} prerendered routes, metadata, JSON-LD, crawlable links, all 17 FAQ answers and native keyboard access with/without JS at mobile/desktop sizes, no-JS/mobile content, private output boundaries, consultation privacy, mobile navigation, stable slow-chunk startup and 404 behavior.`);
+  console.log(`PASS: ${routes.length} prerendered routes, metadata, JSON-LD, crawlable links and contextual incoming coverage for all 15 articles, all 17 FAQ answers and native keyboard access with/without JS at mobile/desktop sizes, no-JS/mobile content, private output boundaries, consultation privacy, mobile navigation, stable slow-chunk startup and 404 behavior.`);
 } finally {
   await browser?.close();
   await new Promise((done) => server.close(done));
