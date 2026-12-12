@@ -15,6 +15,16 @@ async function checkPrimaryContrast(page,label) {
   assert.ok((values[0]+0.05)/(values[1]+0.05)>=4.5,`Primary CTA contrast: ${label} ${text}`);
  }
 }
+// Composite translucent text over the rendered hero background before comparing.
+async function checkServiceIntroContrast(page,label) {
+ const {foreground,background}=await page.locator('main section').first().evaluate(section=>({foreground:getComputedStyle(section.querySelector('p')).color,background:getComputedStyle(section).backgroundColor}));
+ const rgba=foreground.match(/[\d.]+/g).map(Number), bg=background.match(/[\d.]+/g).map(Number);
+ assert.ok(bg.length===3 || bg[3]===1,'Hero has an opaque base background');
+ const alpha=rgba[3]??1;
+ const composite=`rgb(${rgba.slice(0,3).map((v,i)=>v*alpha+bg[i]*(1-alpha)).join(',')})`;
+ const values=[luminance(composite),luminance(background)].sort((a,b)=>b-a);
+ assert.ok((values[0]+0.05)/(values[1]+0.05)>=4.5,`Service intro contrast: ${label}`);
+}
 const server=await preview({preview:{host:'127.0.0.1',port:4194,strictPort:true}});
 const browser=await chromium.launch();const base='http://127.0.0.1:4194';
 try {
@@ -28,6 +38,7 @@ try {
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${width} ${path} overflow`);
    assert.equal(await p.locator('main h1').count(),1);
    await checkPrimaryContrast(p,`${width}px ${path}`);
+   if(path==='/rhinoplasty') await checkServiceIntroContrast(p,`${width}px`);
   }
  }
  await p.setViewportSize({width:390,height:844});await p.goto(base+'/');
@@ -138,5 +149,5 @@ try {
  await fallback.close();
  const template=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.equal(template.includes('fonts.googleapis.com'),false);
  for(const file of ['dm-sans-latin.woff2','dm-serif-display-latin.woff2'])assert.equal((await p.request.get(base+'/fonts/'+file)).status(),200);
- console.log('PASS: responsive routes, skip link, keyboard/escape/inert navigation, gallery keyboard/native modal/focus restoration/safe image failure, long names, large text, reduced motion, primary CTA contrast and local fonts.');
+ console.log('PASS: responsive routes, skip link, keyboard/escape/inert navigation, gallery keyboard/native modal/focus restoration/safe image failure, long names, large text, reduced motion, primary CTA and service-intro contrast, and local fonts.');
 }finally {await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));}
