@@ -69,6 +69,42 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const base = `http://127.0.0.1:${server.address().port}`;
+// Verify actual content access, native keyboard behavior and schema parity.
+// The same checks run on the initial HTML with JavaScript disabled.
+async function checkFAQ(page, mode) {
+  const schema = (await page.locator('script[type="application/ld+json"]').allTextContents())
+    .map((text) => JSON.parse(text)).find((item) => item['@type'] === 'FAQPage');
+  const entries = page.locator('main details');
+  assert.equal(schema.mainEntity.length, 17, `FAQ count: ${mode}`);
+  assert.equal(await entries.count(), schema.mainEntity.length, `All answers in HTML: ${mode}`);
+  for (let i = 0; i < schema.mainEntity.length; i++) {
+    const entry = entries.nth(i);
+    assert.equal((await entry.locator('summary').textContent()).trim(), schema.mainEntity[i].name);
+    assert.equal((await entry.locator('p').textContent()).trim(), schema.mainEntity[i].acceptedAnswer.text);
+  }
+  const first = entries.nth(0), second = entries.nth(1);
+  if (await first.getAttribute('open') === null) {
+    await first.locator('summary').focus();
+    await page.keyboard.press('Enter');
+  }
+  // Reset through native keyboard controls so this works across repeated widths.
+  if (await second.getAttribute('open') !== null) {
+    await second.locator('summary').focus();
+    await page.keyboard.press('Space');
+  }
+  await second.locator('summary').focus();
+  assert.equal(await second.locator('summary').evaluate((node) => document.activeElement === node), true);
+  await page.keyboard.press('Enter');
+  assert.equal(await second.getAttribute('open'), '', `Enter opens FAQ: ${mode}`);
+  assert.equal(await first.getAttribute('open'), null, `One expanded answer: ${mode}`);
+  assert.equal(await second.locator('p').isVisible(), true, `Readable answer: ${mode}`);
+  await page.keyboard.press('Space');
+  assert.equal(await second.getAttribute('open'), null, `Space closes FAQ: ${mode}`);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `FAQ overflow: ${mode}`);
+  for (const href of ['/rhinoplasty', '/blog/rhinoplasty-cost-in-karachi-what-drives-the-price', '/blog/how-to-choose-a-rhinoplasty-surgeon-in-karachi']) {
+    assert.equal(await page.getByRole('navigation', {name:'Related rhinoplasty information'}).locator(`a[href="${href}"]`).count(), 1);
+  }
+}
 let browser;
 try {
   browser = await chromium.launch();
@@ -88,6 +124,12 @@ try {
     }).map((heading) => heading.textContent));
     assert.deepEqual(hiddenHeadings, [], `Invisible static headings: ${path}`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `Mobile overflow: ${path}`);
+    if (path === '/faq') {
+      for (const width of [320, 390, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        await checkFAQ(page, `no JavaScript, ${width}px`);
+      }
+    }
     await page.close();
   }
   const context = await browser.newContext({ viewport:{width:390,height:844}, reducedMotion:'reduce' });
@@ -95,6 +137,7 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  const relatedGraph = new Map();
   for (const url of routes) {
     assert.equal((await page.goto(base + url.pathname)).status(), 200);
     await page.locator('#root[data-app-ready="true"]').waitFor();
@@ -103,12 +146,35 @@ try {
     const internal = await page.locator('a[href^="/"]').evaluateAll((links) => links.map((a) => new URL(a.href).pathname));
     const known = new Set(routes.map((item) => item.pathname));
     for (const link of internal) assert.ok(known.has(link) || extname(link), `Unknown internal link ${link} on ${url}`);
+    if (url.pathname.startsWith('/blog/')) {
+      const related = await page.getByRole('heading', {name:'More from The Journal', exact:true})
+        .locator('..').locator('a[href^="/blog/"]').evaluateAll((links) => links.map((link) => new URL(link.href).pathname));
+      assert.equal(related.length, 3, `Three related articles: ${url}`);
+      assert.equal(new Set(related).size, 3, `Unique related articles: ${url}`);
+      assert.ok(!related.includes(url.pathname), `No self-related article: ${url}`);
+      relatedGraph.set(url.pathname, related);
+    }
     for (const href of await page.locator('a[href*="wa.me"]').evaluateAll((links) => links.map((a) => a.href))) {
       const link = new URL(href);
       assert.match(link.pathname, /^\/\d+$/);
       assert.equal(link.searchParams.get('text'), "Hi, I'd like to arrange a consultation.");
     }
   }
+  for (const target of relatedGraph.keys()) {
+    const incoming = [...relatedGraph].filter(([, links]) => links.includes(target));
+    assert.ok(incoming.length > 0, `Every article has contextual incoming reading links: ${target}`);
+  }
+  for (const slug of ['open-vs-closed-rhinoplasty-explained', 'non-surgical-rhinoplasty-vs-surgery-karachi']) {
+    assert.ok([...relatedGraph].filter(([, links]) => links.includes(`/blog/${slug}`)).length >= 2,
+      `Previously overlooked topic has multiple contextual links: ${slug}`);
+  }
+  await page.goto(base + '/faq');
+  await page.locator('#root[data-app-ready="true"]').waitFor();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await checkFAQ(page, `JavaScript, ${width}px`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + '/booking');
   await page.locator('#root[data-app-ready="true"]').waitFor();
   assert.equal(await page.locator('input[type=file],input[type=email],textarea').count(), 0);
@@ -189,7 +255,7 @@ try {
   await page.goto(base + '/booking');
   await page.locator('#root[data-app-ready="true"]').waitFor();
   await page.screenshot({path:resolve(root,'.seo-private/screenshots/booking-mobile.png'),fullPage:true});
-  console.log(`PASS: ${routes.length} prerendered routes, metadata, JSON-LD, crawlable links, no-JS/mobile content, private output boundaries, consultation privacy, mobile navigation, stable slow-chunk startup and 404 behavior.`);
+  console.log(`PASS: ${routes.length} prerendered routes, metadata, JSON-LD, crawlable links and contextual incoming coverage for all 15 articles, all 17 FAQ answers and native keyboard access with/without JS at mobile/desktop sizes, no-JS/mobile content, private output boundaries, consultation privacy, mobile navigation, stable slow-chunk startup and 404 behavior.`);
 } finally {
   await browser?.close();
   await new Promise((done) => server.close(done));
