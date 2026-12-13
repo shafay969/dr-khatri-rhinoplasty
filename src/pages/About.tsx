@@ -4,6 +4,7 @@ import Timeline from '../components/ui/Timeline';
 import { credentials } from '../data/stats';
 import { business } from '../data/business';
 import { doctorIdentity } from '../data/identity';
+import { publications } from '../data/publications';
 
 export default function About() {
   return (
@@ -92,6 +93,34 @@ export default function About() {
             <h2 id="professional-background" className="section-title mt-3">Credentials &amp; practice</h2>
           </div>
           <Timeline items={credentials} />
+        </div>
+      </section>
+
+      <section id="selected-publications" className="py-16 md:py-20 bg-paper" aria-labelledby="publications-heading">
+        <div className="max-w-4xl mx-auto px-5 md:px-8 lg:px-12">
+          <h2 id="publications-heading" className="section-title">Selected publications</h2>
+          <p className="font-sans text-muted leading-relaxed mt-4 max-w-2xl">
+            Research co-authored by Dr. Vijay Kumar Khatri. See the journals for full author lists
+            and publication details.
+          </p>
+          <ol className="mt-8 divide-y divide-charcoal/10 border-y border-charcoal/10">
+            {publications.map((publication) => (
+              <li key={publication.url} className="py-6">
+                <p className="font-sans text-sm text-muted mb-2">
+                  {publication.journal} · {publication.year}
+                </p>
+                <h3 className="font-sans text-base md:text-lg font-medium text-charcoal leading-relaxed break-words">
+                  <a href={publication.url} target="_blank" rel="noopener noreferrer"
+                    className="underline underline-offset-4 decoration-charcoal/30 hover:decoration-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-charcoal">
+                    {publication.title}
+                  </a>
+                </h3>
+                {publication.doi && (
+                  <p className="font-sans text-xs text-muted mt-3 break-all">DOI: {publication.doi}</p>
+                )}
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
