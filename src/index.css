@@ -480,12 +480,6 @@ article p.font-sans { font-size: 1.0625rem; line-height: 1.8; }
   .practice-facts > div { flex-wrap: wrap; }
 }
 
-.testimonial-comparisons [class*="cursor-col-resize"] {
-  aspect-ratio: 3 / 4;
-  height: auto;
-  min-height: 0;
-  max-height: none;
-}
 .review-section { background: #f1ece7; scroll-margin-top: 6rem; }
 @media (min-width: 640px) {
   .testimonial-comparisons-odd > :last-child { grid-column: 1 / -1; width: calc((100% - .75rem) / 2); justify-self: center; }

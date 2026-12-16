@@ -173,6 +173,7 @@ export default function Gallery() {
                     before={pair.before}
                     after={pair.after}
                     label={pair.label}
+                    aspectRatio={pair.aspectRatio}
                     onOpenLightbox={(src) => openLightbox(src, pair.label)}
                   />
                 </motion.div>

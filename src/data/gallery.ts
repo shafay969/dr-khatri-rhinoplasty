@@ -9,6 +9,7 @@ export interface GalleryPair {
   before: string;
   after: string;
   label: string;
+  aspectRatio?: string;
 }
 
 export const galleryPairs: GalleryPair[] = [
@@ -53,6 +54,7 @@ export const galleryPairs: GalleryPair[] = [
     before: '/gallery/nose-6-before.webp',
     after: '/gallery/nose-6-after.webp',
     label: 'Primary Rhinoplasty',
+    aspectRatio: '840 / 900',
   },
   {
     id: 'testimonial-front',

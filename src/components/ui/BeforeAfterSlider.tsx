@@ -4,6 +4,7 @@ interface BeforeAfterSliderProps {
   before: string;
   after: string;
   label?: string;
+  aspectRatio?: string;
   onOpenLightbox?: (src: string) => void;
 }
 
@@ -17,7 +18,7 @@ function rubberband(overshoot: number, dimension: number, constant = 0.55) {
   return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
 }
 
-export default function BeforeAfterSlider({ before, after, label, onOpenLightbox }: BeforeAfterSliderProps) {
+export default function BeforeAfterSlider({ before, after, label, aspectRatio = '3 / 4', onOpenLightbox }: BeforeAfterSliderProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   const [position, setPosition] = useState(50); // percentage 0–100
@@ -89,7 +90,8 @@ export default function BeforeAfterSlider({ before, after, label, onOpenLightbox
       {/* Image Container */}
       <div
         ref={containerRef}
-        className="relative w-full h-[36vh] max-h-[340px] min-h-[220px] sm:h-auto sm:max-h-none sm:aspect-[3/4] cursor-col-resize select-none touch-pan-y"
+        className="relative w-full cursor-col-resize select-none touch-pan-y"
+        style={{ aspectRatio }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={endDrag}
@@ -105,7 +107,7 @@ export default function BeforeAfterSlider({ before, after, label, onOpenLightbox
         <img
           src={after}
           alt="After rhinoplasty"
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-contain"
           loading="lazy"
           fetchPriority="low"
           decoding="async"
@@ -122,7 +124,7 @@ export default function BeforeAfterSlider({ before, after, label, onOpenLightbox
           <img
             src={before}
             alt="Before rhinoplasty"
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-contain"
             loading="lazy"
             fetchPriority="low"
             decoding="async"

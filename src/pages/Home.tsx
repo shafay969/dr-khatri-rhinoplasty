@@ -81,7 +81,7 @@ export default function Home() {
             <Link to="/gallery" id="hero-gallery-cta" className="editorial-text-link">Explore the gallery <ArrowIcon /></Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {teaserPairs.map(pair => <BeforeAfterSlider key={pair.id} before={pair.before} after={pair.after} label={pair.label} />)}
+            {teaserPairs.map(pair => <BeforeAfterSlider key={pair.id} {...pair} />)}
           </div>
           <p className="gallery-note">Individual results vary. These images do not predict your outcome.</p>
         </div>
