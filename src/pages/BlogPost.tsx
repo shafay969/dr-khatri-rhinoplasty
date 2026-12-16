@@ -13,6 +13,11 @@ export default function BlogPost() {
   if (!post) return <NotFound />;
 
   const related = getRelatedBlogPosts(post);
+  const breadcrumbs = [
+    { name: 'Home', path: '/' },
+    { name: 'Journal', path: '/blog' },
+    { name: post.title, path: `/blog/${post.slug}` },
+  ];
 
   return (
     <div className="pt-20">
@@ -22,7 +27,7 @@ export default function BlogPost() {
         path={`/blog/${post.slug}`}
         image={post.cover}
         type="article"
-        jsonLd={{
+        jsonLd={[{
           '@context': 'https://schema.org',
           '@type': 'BlogPosting',
           headline: post.title,
@@ -34,7 +39,17 @@ export default function BlogPost() {
           author: { '@type': 'Organization', name: "Dr. Vijay Khatri's Practice", url: SITE_URL },
           publisher: { '@type': 'Organization', name: 'Dr. Vijay Khatri — Rhinoplasty Surgeon, Karachi' },
           mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
-        }}
+        }, {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          '@id': `${SITE_URL}/blog/${post.slug}#breadcrumb`,
+          itemListElement: breadcrumbs.map((item, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: item.name,
+            item: `${SITE_URL}${item.path}`,
+          })),
+        }]}
       />
       {/* ── HERO ── */}
       <section className={`relative py-20 md:py-28 bg-gradient-to-br ${post.coverGradient} overflow-hidden`}>
@@ -65,14 +80,26 @@ export default function BlogPost() {
 
       {/* ── BREADCRUMB ── */}
       <div className="bg-paper border-b border-charcoal/5">
-        <div className="max-w-3xl mx-auto px-5 md:px-8 py-4">
-          <Link to="/blog" className="font-sans text-xs text-muted hover:text-clay transition-colors duration-200 inline-flex items-center gap-2">
-            <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
-              <path fillRule="evenodd" d="M17 10a.75.75 0 01-.75.75H6.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L6.612 9.25H16.25A.75.75 0 0117 10z" clipRule="evenodd" />
-            </svg>
-            Back to The Journal
-          </Link>
-        </div>
+        <nav aria-label="Breadcrumb" className="max-w-3xl mx-auto px-5 md:px-8 py-3">
+          <ol className="flex items-center gap-2 font-sans text-xs text-muted">
+            {breadcrumbs.map((item, index) => (
+              <li key={item.path} className={`flex items-center gap-2 ${index === breadcrumbs.length - 1 ? 'min-w-0 flex-1' : 'shrink-0'}`}>
+                {index > 0 && (
+                  <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-3 h-3 shrink-0">
+                    <path d="m6 4 4 4-4 4" />
+                  </svg>
+                )}
+                {index === breadcrumbs.length - 1 ? (
+                  <span aria-current="page" title={item.name} className="min-w-0 truncate">{item.name}</span>
+                ) : (
+                  <Link to={item.path} className="inline-flex py-1 underline underline-offset-4 decoration-charcoal/25 hover:decoration-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-charcoal">
+                    {item.name}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
       </div>
 
       {/* ── CONTENT ── */}

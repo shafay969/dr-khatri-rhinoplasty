@@ -78,7 +78,7 @@ export default function Rhinoplasty() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="font-sans text-white/50 text-base md:text-lg max-w-xl mx-auto leading-relaxed"
+            className="font-sans text-white/70 text-base md:text-lg max-w-xl mx-auto leading-relaxed"
           >
             {/* PLACEHOLDER — intro for demo */}
             Online consultations with Dr. Vijay Khatri. Bring your questions about the proposed procedure,

@@ -69,6 +69,40 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const base = `http://127.0.0.1:${server.address().port}`;
+// Validate the actual page trail against its canonical, title and JSON-LD.
+async function checkBreadcrumb(page, path, mode) {
+  const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) => JSON.parse(text));
+  const trails = blocks.filter((item) => item['@type'] === 'BreadcrumbList');
+  const posts = blocks.filter((item) => item['@type'] === 'BlogPosting');
+  assert.equal(trails.length, 1, `One breadcrumb schema: ${mode} ${path}`);
+  assert.equal(posts.length, 1, `Existing article schema retained: ${mode} ${path}`);
+  const title = (await page.locator('main h1').textContent()).trim();
+  const expected = [
+    { name: 'Home', url: `${origin}/` },
+    { name: 'Journal', url: `${origin}/blog` },
+    { name: title, url: `${origin}${path}` },
+  ];
+  assert.equal(posts[0].headline, title);
+  assert.equal(posts[0].mainEntityOfPage, expected[2].url);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), expected[2].url);
+  assert.equal(trails[0].itemListElement.length, 3);
+  for (const [index, item] of trails[0].itemListElement.entries()) {
+    assert.equal(item['@type'], 'ListItem');
+    assert.equal(item.position, index + 1);
+    assert.equal(item.name, expected[index].name);
+    assert.equal(item.item, expected[index].url);
+  }
+  const nav = page.getByRole('navigation', {name:'Breadcrumb', exact:true});
+  assert.equal(await nav.count(), 1);
+  assert.equal(await nav.locator('ol > li').count(), 3);
+  assert.equal(await nav.getByRole('link').count(), 2, 'Current page is text, not a redundant self-link');
+  assert.equal(await nav.getByRole('link', {name:'Home', exact:true}).getAttribute('href'), '/');
+  assert.equal(await nav.getByRole('link', {name:'Journal', exact:true}).getAttribute('href'), '/blog');
+  assert.equal((await nav.locator('[aria-current="page"]').textContent()).trim(), title);
+  assert.equal(await nav.locator('svg:not([aria-hidden="true"])').count(), 0);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Breadcrumb overflow: ${mode} ${path}`);
+}
+
 // Verify actual content access, native keyboard behavior and schema parity.
 // The same checks run on the initial HTML with JavaScript disabled.
 async function checkFAQ(page, mode) {
@@ -109,7 +143,7 @@ let browser;
 try {
   browser = await chromium.launch();
   const raw = await browser.newContext({ javaScriptEnabled: false, viewport:{width:390,height:844} });
-  for (const path of ['/', '/about', '/faq', '/rhinoplasty', '/booking', '/blog/rhinoplasty-cost-in-karachi-what-drives-the-price']) {
+  for (const path of ['/', '/about', '/faq', '/rhinoplasty', '/booking', ...routes.filter((url) => url.pathname.startsWith('/blog/')).map((url) => url.pathname)]) {
     const page = await raw.newPage();
     await page.goto(base + path);
     assert.ok((await page.locator('main').innerText()).length > 150, `Missing static content: ${path}`);
@@ -124,6 +158,12 @@ try {
     }).map((heading) => heading.textContent));
     assert.deepEqual(hiddenHeadings, [], `Invisible static headings: ${path}`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `Mobile overflow: ${path}`);
+    if (path.startsWith('/blog/')) {
+      for (const width of [320, 390, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        await checkBreadcrumb(page, path, `no JavaScript, ${width}px`);
+      }
+    }
     if (path === '/faq') {
       for (const width of [320, 390, 1280]) {
         await page.setViewportSize({ width, height: 844 });
@@ -147,6 +187,7 @@ try {
     const known = new Set(routes.map((item) => item.pathname));
     for (const link of internal) assert.ok(known.has(link) || extname(link), `Unknown internal link ${link} on ${url}`);
     if (url.pathname.startsWith('/blog/')) {
+      await checkBreadcrumb(page, url.pathname, 'JavaScript');
       const related = await page.getByRole('heading', {name:'More from The Journal', exact:true})
         .locator('..').locator('a[href^="/blog/"]').evaluateAll((links) => links.map((link) => new URL(link.href).pathname));
       assert.equal(related.length, 3, `Three related articles: ${url}`);
@@ -168,6 +209,21 @@ try {
     assert.ok([...relatedGraph].filter(([, links]) => links.includes(`/blog/${slug}`)).length >= 2,
       `Previously overlooked topic has multiple contextual links: ${slug}`);
   }
+  await page.goto(base + '/blog/rhinoplasty-cost-in-karachi-what-drives-the-price');
+  await page.locator('#root[data-app-ready="true"]').waitFor();
+  let trail = page.getByRole('navigation', {name:'Breadcrumb', exact:true});
+  await trail.getByRole('link', {name:'Home', exact:true}).focus();
+  await page.keyboard.press('Tab');
+  const journal = trail.getByRole('link', {name:'Journal', exact:true});
+  assert.equal(await journal.evaluate((node) => node === document.activeElement), true, 'Breadcrumb keyboard order');
+  assert.equal(await journal.evaluate((node) => getComputedStyle(node).outlineStyle), 'solid', 'Visible breadcrumb keyboard focus');
+  await page.keyboard.press('Enter');
+  await page.locator('link[rel="canonical"][href="https://drvijaykhatri.com/blog"]').waitFor({state:'attached'});
+  await page.goto(base + '/blog/rhinoplasty-cost-in-karachi-what-drives-the-price');
+  await page.locator('#root[data-app-ready="true"]').waitFor();
+  trail = page.getByRole('navigation', {name:'Breadcrumb', exact:true});
+  await trail.getByRole('link', {name:'Home', exact:true}).click();
+  await page.locator('link[rel="canonical"][href="https://drvijaykhatri.com/"]').waitFor({state:'attached'});
   await page.goto(base + '/faq');
   await page.locator('#root[data-app-ready="true"]').waitFor();
   for (const width of [320, 390, 1280]) {
@@ -255,7 +311,7 @@ try {
   await page.goto(base + '/booking');
   await page.locator('#root[data-app-ready="true"]').waitFor();
   await page.screenshot({path:resolve(root,'.seo-private/screenshots/booking-mobile.png'),fullPage:true});
-  console.log(`PASS: ${routes.length} prerendered routes, metadata, JSON-LD, crawlable links and contextual incoming coverage for all 15 articles, all 17 FAQ answers and native keyboard access with/without JS at mobile/desktop sizes, no-JS/mobile content, private output boundaries, consultation privacy, mobile navigation, stable slow-chunk startup and 404 behavior.`);
+  console.log(`PASS: ${routes.length} prerendered routes, metadata, JSON-LD, all15article breadcrumb/schema agreement with/withoutJS and working parent navigation, crawlable links and contextual incoming coverage for all 15 articles, all 17 FAQ answers and native keyboard access with/without JS at mobile/desktop sizes, no-JS/mobile content, private output boundaries, consultation privacy, mobile navigation, stable slow-chunk startup and 404 behavior.`);
 } finally {
   await browser?.close();
   await new Promise((done) => server.close(done));
