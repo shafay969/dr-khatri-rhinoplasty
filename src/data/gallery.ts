@@ -14,6 +14,13 @@ export interface GalleryPair {
 
 export const galleryPairs: GalleryPair[] = [
   {
+    id: 'comparison-03-front',
+    category: 'rhinoplasty',
+    before: '/testimonials/comparison-03-view-1-before.webp',
+    after: '/testimonials/comparison-03-view-1-after.webp',
+    label: 'Front View',
+  },
+  {
     id: 'patient-2-front',
     category: 'rhinoplasty',
     before: '/testimonials/patient-2-view-1-before.webp',
