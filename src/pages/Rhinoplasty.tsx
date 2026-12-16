@@ -274,7 +274,13 @@ export default function Rhinoplasty() {
       <section className="py-16 bg-white" aria-labelledby="patient-guides-heading">
         <div className="max-w-5xl mx-auto px-5 md:px-8 lg:px-12">
           <h2 id="patient-guides-heading" className="section-title mb-4">Plan Your Consultation</h2>
-          <p className="font-sans text-muted mb-8">Explore the journal and bring your questions to your consultation.</p>
+          <p className="font-sans text-muted mb-8">
+            Comparing your options? Read{' '}
+            <Link to="/blog/how-to-choose-a-rhinoplasty-surgeon-in-karachi" className="font-medium text-charcoal underline underline-offset-4 hover:text-clay">
+              how to choose a rhinoplasty surgeon in Karachi
+            </Link>{' '}
+            before you book a consultation.
+          </p>
           <nav aria-label="Rhinoplasty patient guides" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { slug: 'rhinoplasty-cost-in-karachi-what-drives-the-price', label: 'Rhinoplasty cost in Karachi' },

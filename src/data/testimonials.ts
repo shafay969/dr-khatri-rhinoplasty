@@ -10,12 +10,12 @@ export interface TestimonialPhotoPair {
 
 export interface Testimonial {
   id: string;
-  name: string;
+  name?: string;
   procedure: string;
   rating?: number;
   text?: string;
   format?: 'summary';
-  initials: string;
+  initials?: string;
   photos?: TestimonialPhotoPair[];
 }
 
@@ -43,6 +43,17 @@ export const testimonials: Testimonial[] = [
       { before: '/testimonials/patient-2-view-1-before.webp', after: '/testimonials/patient-2-view-1-after.webp', label: 'Front View' },
       { before: '/testimonials/patient-2-view-2-before.webp', after: '/testimonials/patient-2-view-2-after.webp', label: 'Side Profile' },
       { before: '/testimonials/patient-2-view-3-before.webp', after: '/testimonials/patient-2-view-3-after.webp', label: 'Three-quarter View' },
+    ],
+  },
+  {
+    id: 'comparison-03',
+    procedure: 'Rhinoplasty',
+    format: 'summary',
+    text: 'He appreciated Dr. Vijay’s professionalism, described the procedure as comfortable, and was very happy with his results.',
+    photos: [
+      { before: '/testimonials/comparison-03-view-1-before.webp', after: '/testimonials/comparison-03-view-1-after.webp', label: 'Front View' },
+      { before: '/testimonials/comparison-03-view-2-before.webp', after: '/testimonials/comparison-03-view-2-after.webp', label: 'Three-quarter View, Facing Right' },
+      { before: '/testimonials/comparison-03-view-3-before.webp', after: '/testimonials/comparison-03-view-3-after.webp', label: 'Three-quarter View, Facing Left' },
     ],
   },
 ];

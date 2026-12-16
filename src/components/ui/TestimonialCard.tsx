@@ -54,12 +54,13 @@ export default function TestimonialCard({ testimonial }: TestimonialCardProps) {
       )}
 
       <div className="flex items-center gap-3 pt-2 border-t border-gray-100">
-        {/* Avatar */}
-        <div className="w-10 h-10 rounded-full bg-clay/15 flex items-center justify-center flex-shrink-0">
-          <span className="font-serif text-sm font-semibold text-clay">{testimonial.initials}</span>
-        </div>
+        {testimonial.initials && (
+          <div aria-hidden="true" className="w-10 h-10 rounded-full bg-clay/15 flex items-center justify-center flex-shrink-0">
+            <span className="font-serif text-sm font-semibold text-clay">{testimonial.initials}</span>
+          </div>
+        )}
         <div className="min-w-0 break-words">
-          <p className="font-sans text-sm font-semibold text-charcoal">{testimonial.name}</p>
+          {testimonial.name && <p className="font-sans text-sm font-semibold text-charcoal">{testimonial.name}</p>}
           <p className="font-sans text-xs text-muted">{testimonial.procedure}</p>
         </div>
       </div>
