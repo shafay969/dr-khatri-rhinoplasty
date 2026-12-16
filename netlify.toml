@@ -5,6 +5,9 @@
 [build.environment]
   NODE_VERSION = "24"
 
+[context.production.environment]
+  VITE_REVIEW_FORM_ENABLED = "true"
+
 [[headers]]
   for = "/*"
   [headers.values]

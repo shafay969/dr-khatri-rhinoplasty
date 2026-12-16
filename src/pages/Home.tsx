@@ -6,6 +6,7 @@ import { ArrowIcon, PhoneIcon } from '../components/ui/ContactIcons';
 import { doctorIdentity, DOCTOR_ID } from '../data/identity';
 import { testimonials } from '../data/testimonials';
 import { teaserPairs } from '../data/gallery';
+import ReviewForm from '../components/ui/ReviewForm';
 
 const paths = [
   { number: '01', title: 'Meet your surgeon', body: 'Get to know Dr. Vijay Kumar Khatri and his professional background.', to: '/about' },
@@ -94,9 +95,12 @@ export default function Home() {
             <figcaption><span>{t.name}</span><span>{t.procedure}</span></figcaption>
           </figure>)}
             <Link to="/testimonials" className="editorial-text-link">Read the patient story <ArrowIcon /></Link>
+            <a href="#share-your-experience" className="editorial-text-link block mt-4">Share your experience <ArrowIcon /></a>
           </div>
         </div>
       </section>
+
+      <ReviewForm />
 
       <section className="conversation-section" aria-labelledby="conversation-heading">
         <div className="editorial-container conversation-layout">

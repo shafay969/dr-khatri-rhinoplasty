@@ -40,7 +40,7 @@ export default function Testimonials() {
             transition={{ delay: 0.3 }}
             className="font-sans text-white/50 text-sm max-w-md mx-auto leading-relaxed"
           >
-            Read the patient story shared with the practice. Individual experiences and results vary.
+            Patient stories and before-and-after photos shared with the practice. Individual experiences and results vary.
           </motion.p>
         </div>
       </section>
@@ -62,7 +62,7 @@ export default function Testimonials() {
             viewport={{ once: true }}
             className="font-sans text-xs text-muted text-center mt-12 max-w-xl mx-auto leading-relaxed"
           >
-            This account describes one patient’s experience and does not predict another person’s outcome.
+            Each account and photo comparison reflects an individual experience and does not predict another person’s outcome.
           </motion.p>
         </div>
       </section>

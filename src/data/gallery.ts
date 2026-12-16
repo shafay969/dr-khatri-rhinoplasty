@@ -1,7 +1,7 @@
 // Gallery image pair configuration.
 // Images are served from /public/gallery/
 // Naming: nose-1-before.webp / nose-1-after.webp (rhinoplasty pairs)
-// Drop images into /public/gallery/ — no code changes needed to add new pairs.
+// Add each reviewed pair explicitly below after preparing its public assets.
 
 export interface GalleryPair {
   id: string;
@@ -12,6 +12,13 @@ export interface GalleryPair {
 }
 
 export const galleryPairs: GalleryPair[] = [
+  {
+    id: 'patient-2-front',
+    category: 'rhinoplasty',
+    before: '/testimonials/patient-2-view-1-before.webp',
+    after: '/testimonials/patient-2-view-1-after.webp',
+    label: 'Front View',
+  },
   {
     id: 'nose-1',
     category: 'rhinoplasty',
