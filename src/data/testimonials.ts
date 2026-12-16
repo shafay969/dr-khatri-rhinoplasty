@@ -12,8 +12,9 @@ export interface Testimonial {
   id: string;
   name: string;
   procedure: string;
-  rating: number;
-  text: string;
+  rating?: number;
+  text?: string;
+  format?: 'summary';
   initials: string;
   photos?: TestimonialPhotoPair[];
 }
@@ -29,6 +30,19 @@ export const testimonials: Testimonial[] = [
     photos: [
       { before: '/testimonials/abdullah-front-before-framed.webp', after: '/testimonials/abdullah-front-after-framed.webp', label: 'Front View' },
       { before: '/testimonials/abdullah-profile-before-framed.webp', after: '/testimonials/abdullah-profile-after-framed.webp', label: 'Side Profile' },
+    ],
+  },
+  {
+    id: 'patient-2',
+    name: 'Kainat',
+    procedure: 'Rhinoplasty',
+    initials: 'K',
+    format: 'summary',
+    text: 'Kainat was very pleased with her results. She described Dr. Vijay as professional and said he explained the process clearly, helping her understand each step.',
+    photos: [
+      { before: '/testimonials/patient-2-view-1-before.webp', after: '/testimonials/patient-2-view-1-after.webp', label: 'Front View' },
+      { before: '/testimonials/patient-2-view-2-before.webp', after: '/testimonials/patient-2-view-2-after.webp', label: 'Side Profile' },
+      { before: '/testimonials/patient-2-view-3-before.webp', after: '/testimonials/patient-2-view-3-after.webp', label: 'Three-quarter View' },
     ],
   },
 ];

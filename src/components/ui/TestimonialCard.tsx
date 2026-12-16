@@ -31,16 +31,17 @@ export default function TestimonialCard({ testimonial }: TestimonialCardProps) {
       className="card p-7 flex flex-col gap-4 "
     >
       {/* Quote mark */}
-      <div className="text-clay/25 font-serif text-5xl leading-none select-none">&ldquo;</div>
+      {testimonial.text && testimonial.format !== 'summary' && <div className="text-clay/25 font-serif text-5xl leading-none select-none" aria-hidden="true">&ldquo;</div>}
+      {testimonial.format === 'summary' && <p className="font-sans text-xs text-muted">Feedback shared with the practice</p>}
 
-      <StarRating rating={testimonial.rating} />
+      {testimonial.rating !== undefined && <StarRating rating={testimonial.rating} />}
 
-      <p className="font-sans text-charcoal/80 text-sm leading-relaxed flex-1">
+      {testimonial.text && <p className="font-sans text-charcoal/80 text-sm leading-relaxed flex-1">
         {testimonial.text}
-      </p>
+      </p>}
 
       {testimonial.photos && testimonial.photos.length > 0 && (
-        <div className="testimonial-comparisons grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className={`testimonial-comparisons grid grid-cols-1 sm:grid-cols-2 gap-3 ${testimonial.photos.length % 2 ? 'testimonial-comparisons-odd' : ''}`}>
           {testimonial.photos.map((pair) => (
             <BeforeAfterSlider
               key={pair.label}

@@ -6,6 +6,7 @@ import { ArrowIcon, PhoneIcon } from '../components/ui/ContactIcons';
 import { doctorIdentity, DOCTOR_ID } from '../data/identity';
 import { testimonials } from '../data/testimonials';
 import { teaserPairs } from '../data/gallery';
+import ReviewForm from '../components/ui/ReviewForm';
 
 const paths = [
   { number: '01', title: 'Meet your surgeon', body: 'Get to know Dr. Vijay Kumar Khatri and his professional background.', to: '/about' },
@@ -80,7 +81,7 @@ export default function Home() {
             <Link to="/gallery" id="hero-gallery-cta" className="editorial-text-link">Explore the gallery <ArrowIcon /></Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {teaserPairs.map(pair => <BeforeAfterSlider key={pair.id} before={pair.before} after={pair.after} label={pair.label} />)}
+            {teaserPairs.map(pair => <BeforeAfterSlider key={pair.id} {...pair} />)}
           </div>
           <p className="gallery-note">Individual results vary. These images do not predict your outcome.</p>
         </div>
@@ -94,9 +95,12 @@ export default function Home() {
             <figcaption><span>{t.name}</span><span>{t.procedure}</span></figcaption>
           </figure>)}
             <Link to="/testimonials" className="editorial-text-link">Read the patient story <ArrowIcon /></Link>
+            <a href="#share-your-experience" className="editorial-text-link block mt-4">Share your experience <ArrowIcon /></a>
           </div>
         </div>
       </section>
+
+      <ReviewForm />
 
       <section className="conversation-section" aria-labelledby="conversation-heading">
         <div className="editorial-container conversation-layout">
