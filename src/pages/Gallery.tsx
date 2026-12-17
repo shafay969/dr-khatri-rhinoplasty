@@ -5,9 +5,6 @@ import SEO from '../components/layout/SEO';
 import BeforeAfterSlider from '../components/ui/BeforeAfterSlider';
 import { galleryPairs, GalleryPair } from '../data/gallery';
 
-// PLACEHOLDER — all gallery images are placeholder paths. Drop real before/after images
-// into /public/gallery/ following the naming convention in src/data/gallery.ts before launch.
-
 type Category = 'all' | 'rhinoplasty' | 'full-face';
 
 const tabs: { id: Category; label: string }[] = [
@@ -119,9 +116,7 @@ export default function Gallery() {
             transition={{ delay: 0.3 }}
             className="font-sans text-white/50 text-sm max-w-lg mx-auto leading-relaxed"
           >
-            {/* PLACEHOLDER — gallery intro for demo */}
-            Drag the slider on each image to compare. Results shown are representative — individual
-            outcomes vary.
+            Drag the slider on each image to compare the before and after views.
           </motion.p>
         </div>
       </section>
@@ -194,9 +189,7 @@ export default function Gallery() {
             viewport={{ once: true }}
             className="font-sans text-xs text-muted text-center mt-12 max-w-xl mx-auto leading-relaxed"
           >
-            {/* PLACEHOLDER — replace with proper medical disclaimer before launch */}
-            All before/after photos are for demonstration purposes only. Actual patient results
-            will be displayed after launch with appropriate consent.
+            Individual results vary. These comparisons cannot predict your outcome.
           </motion.p>
         </div>
       </section>
