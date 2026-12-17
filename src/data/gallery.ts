@@ -56,26 +56,11 @@ export const galleryPairs: GalleryPair[] = [
     label: 'Revision Rhinoplasty',
   },
   {
-    id: 'nose-6',
-    category: 'rhinoplasty',
-    before: '/gallery/nose-6-before.webp',
-    after: '/gallery/nose-6-after.webp',
-    label: 'Primary Rhinoplasty',
-    aspectRatio: '840 / 900',
-  },
-  {
     id: 'testimonial-front',
     category: 'rhinoplasty',
     before: '/testimonials/abdullah-front-before-framed.webp',
     after: '/testimonials/abdullah-front-after-framed.webp',
     label: 'Front View',
-  },
-  {
-    id: 'testimonial-profile',
-    category: 'rhinoplasty',
-    before: '/testimonials/abdullah-profile-before-framed.webp',
-    after: '/testimonials/abdullah-profile-after-framed.webp',
-    label: 'Side Profile',
   },
 ];
 
