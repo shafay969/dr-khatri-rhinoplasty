@@ -23,11 +23,14 @@ function sitemapPlugin(): Plugin {
     name: 'generate-sitemap',
     generateBundle() {
       const urls = [
-        ...staticRoutes,
-        ...blogPosts.map((post) => `/blog/${post.slug}`),
+        ...staticRoutes.map((path) => ({ path, updated: undefined })),
+        ...blogPosts.map(({ slug, updated }) => ({ path: `/blog/${slug}`, updated })),
       ]
       const body = urls
-        .map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`)
+        .map(({ path, updated }) => {
+          const lastmod = updated ? `<lastmod>${updated}</lastmod>` : ''
+          return `  <url><loc>${SITE_URL}${path}</loc>${lastmod}</url>`
+        })
         .join('\n')
       const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: xml })

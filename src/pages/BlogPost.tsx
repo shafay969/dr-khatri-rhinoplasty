@@ -4,7 +4,7 @@ import SEO, { SITE_URL } from '../components/layout/SEO';
 import { getBlogPostBySlug, getRelatedBlogPosts } from '../data/blog';
 
 const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
@@ -73,7 +73,9 @@ export default function BlogPost() {
           <p
             className="font-sans text-white/60 text-xs tracking-wide"
           >
-            {formatDate(post.date)}{post.updated && ` · Updated ${formatDate(post.updated)}`} · Dr. Vijay Khatri's Practice
+            <time dateTime={post.date}>{formatDate(post.date)}</time>
+            {post.updated && <> · Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time></>}
+            {' '}· Dr. Vijay Khatri's Practice
           </p>
         </div>
       </section>

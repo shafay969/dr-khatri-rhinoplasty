@@ -459,7 +459,7 @@ export const blogPosts: BlogPost[] = [
     "excerpt": "Comparing rhinoplasty surgeons in Karachi or elsewhere in Pakistan? Check PMDC registration, qualifications, case photos, written costs and follow-up.",
     "category": "Patient Guide",
     "date": "2026-08-22",
-    "updated": "2026-12-09",
+    "updated": "2026-12-24",
     "readTime": "3 min read",
     "coverGradient": "from-sage via-clay-dark to-charcoal",
     "cover": "/blog/choosing-a-surgeon.svg",
