@@ -3,8 +3,6 @@ import { Link } from 'react-router-dom';
 import SEO from '../components/layout/SEO';
 import StepProcess from '../components/ui/StepProcess';
 
-// PLACEHOLDER — all copy on this page is demo content. Replace with verified content before launch.
-
 const procedureSteps = [
   {
     number: '01',
@@ -38,13 +36,13 @@ const procedureSteps = [
   },
 ];
 
-const candidacyItems = [
-  'You are bothered by the size, shape, or projection of your nose',
-  'Your nose has a dorsal hump, drooping tip, or asymmetry',
-  'You breathe poorly due to a deviated septum or narrow nostrils',
-  'You are at least 18 years old (nasal growth complete)',
-  'You are in good general health with realistic expectations',
-  'You want natural results, not an obviously "done" look',
+const consultationTopics = [
+  'What you would like to change about the shape or appearance of your nose',
+  'Any breathing difficulties and when you notice them',
+  'Previous nose surgery or an injury to your nose',
+  'Your medical history and current medicines',
+  'What you hope to achieve and any concerns about the procedure',
+  'How recovery and follow-up would fit around work, home or travel',
 ];
 
 export default function Rhinoplasty() {
@@ -80,10 +78,15 @@ export default function Rhinoplasty() {
             transition={{ delay: 0.3 }}
             className="font-sans text-white/70 text-base md:text-lg max-w-xl mx-auto leading-relaxed"
           >
-            {/* PLACEHOLDER — intro for demo */}
-            Online consultations with Dr. Vijay Khatri. Bring your questions about the proposed procedure,
-            recovery and follow-up.
+            Dr. Vijay Khatri offers online consultations for rhinoplasty (nose reshaping).
+            Surgery takes place only at MidCiti Hospital, Karachi.
           </motion.p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
+            <Link to="/booking" className="btn-primary">Request an online consultation</Link>
+            <Link to="/about" className="font-sans text-sm text-white underline underline-offset-4">
+              About Dr. Vijay Khatri
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -98,32 +101,19 @@ export default function Rhinoplasty() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <span className="section-label">The Approach</span>
-              <h2 className="section-title mt-2 mb-6">
-                Structure First. <br />
-                <span className="gradient-text">Aesthetics Follow.</span>
-              </h2>
-              {/* PLACEHOLDER — approach copy for demo */}
+              <h2 className="section-title mt-2 mb-6">Questions about rhinoplasty techniques</h2>
               <div className="flex flex-col gap-4 font-sans text-muted leading-relaxed">
                 <p>
-                  Many rhinoplasty approaches focus on removing tissue — shaving a hump, trimming a tip.
-                  The Turkish structural approach does the opposite: it focuses on building a strong
-                  cartilage framework that supports the nose in its new shape, preventing the collapse
-                  and distortion that makes old-style rhinoplasty results look "operated."
+                  Ask Dr. Khatri which approach he would consider for your goals and why. Discuss
+                  what changes are realistic, which risks apply to your case and how follow-up would
+                  be arranged.
                 </p>
                 <p>
-                  Dr. Khatri uses cartilage grafts — typically from the septum, occasionally the ear —
-                  to reinforce, project, and define. The result is a nose that holds its shape as you
-                  age, not one that changes unpredictably over time.
-                </p>
-                <p>
-                  For South Asian patients specifically, this approach is critical. Thicker skin
-                  requires more defined underlying structure to show the refinement. Surface techniques
-                  alone often produce underwhelming or unstable results in this skin type.
-                </p>
-                <p>
-                  Ask Dr. Khatri which instruments would be used for your proposed procedure,
-                  whether dressings or splints are planned, and how follow-up would be arranged.
+                  Use the{' '}
+                  <Link to="/blog/questions-to-ask-before-rhinoplasty-consultation" className="font-medium text-charcoal underline underline-offset-4 hover:text-clay">
+                    rhinoplasty consultation checklist
+                  </Link>{' '}
+                  to note your questions before the call.
                 </p>
               </div>
             </motion.div>
@@ -137,11 +127,11 @@ export default function Rhinoplasty() {
               className="grid grid-cols-2 gap-4"
             >
               {[
-                { icon: '🔬', title: 'Open Rhinoplasty', note: 'Used for complex reshaping and revision cases' }, // PLACEHOLDER
-                { icon: '🪡', title: 'Closed Rhinoplasty', note: 'Minimal incisions, faster recovery for select cases' }, // PLACEHOLDER
-                { icon: '🧩', title: 'Cartilage Grafting', note: 'Structural support for lasting, natural results' }, // PLACEHOLDER
-                { icon: '💨', title: 'Septoplasty', note: 'Functional correction combined when needed' }, // PLACEHOLDER
-                { icon: '🔊', title: 'Piezo (Harmonic) Technique', note: 'Ask about the proposed instruments and recovery plan at consultation' },
+                { icon: '🔬', title: 'Open Rhinoplasty', note: 'When would you consider an open approach?' },
+                { icon: '🪡', title: 'Closed Rhinoplasty', note: 'What would help you decide whether to consider a closed approach?' },
+                { icon: '🧩', title: 'Cartilage Grafting', note: 'If you suggest a graft, why and where would it come from?' },
+                { icon: '💨', title: 'Septoplasty', note: 'How would you assess my breathing concerns?' },
+                { icon: '🔊', title: 'Piezo (Harmonic) Technique', note: 'Which instruments would you use and why?' },
               ].map((item, i) => (
                 <motion.div
                   key={i}
@@ -165,11 +155,10 @@ export default function Rhinoplasty() {
       <section className="py-24 bg-paper">
         <div className="max-w-5xl mx-auto px-5 md:px-8 lg:px-12">
           <div className="text-center mb-12">
-            <span className="section-label">Is It Right for You?</span>
-            <h2 className="section-title mt-2">Good Candidates</h2>
+            <h2 className="section-title">What to discuss at your consultation</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {candidacyItems.map((item, i) => (
+            {consultationTopics.map((item, i) => (
               <motion.div
                 key={i}
                 initial={{ opacity: 0, x: -16 }}
@@ -220,21 +209,18 @@ export default function Rhinoplasty() {
               <h2 className="font-serif text-3xl md:text-4xl text-white mt-2 mb-6">
                 Revision Rhinoplasty
               </h2>
-              {/* PLACEHOLDER — revision rhinoplasty copy for demo */}
-              <div className="flex flex-col gap-4 font-sans text-white/60 leading-relaxed text-sm">
+              <div className="flex flex-col gap-4 font-sans text-white/80 leading-relaxed text-sm">
                 <p>
-                  Not all rhinoplasty results live up to expectations — whether from a previous
-                  surgeon's approach, unpredictable healing, or simply a change in what the patient
-                  wants. Revision rhinoplasty is one of the most technically demanding procedures
-                  in facial plastic surgery.
+                  If you have had nasal surgery before, tell the practice when booking. Ask
+                  what information Dr. Khatri would like to review and whether he will need
+                  a further assessment before discussing your options.
                 </p>
                 <p>
-                  If you have had previous nasal surgery, raise this when booking and ask what
-                  information Dr. Khatri would like to review before discussing your options.
-                </p>
-                <p>
-                  Every revision consultation begins with a thorough assessment of what was done
-                  previously and an honest conversation about what can realistically be improved.
+                  If you’re unsure which records to have ready,{' '}
+                  <Link to="/contact" className="text-white underline underline-offset-4">
+                    contact the practice
+                  </Link>{' '}
+                  before your consultation.
                 </p>
               </div>
             </motion.div>
@@ -246,13 +232,10 @@ export default function Rhinoplasty() {
               transition={{ delay: 0.2 }}
               className="flex flex-col gap-5"
             >
-              {/* PLACEHOLDER — revision bullet points for demo */}
               {[
-                'Asymmetry & shape correction',
-                'Over-resection & tip collapse repair',
-                'Breathing function restoration',
-                'Skin thickening & contraction correction',
-                'Multiple prior procedures welcome',
+                'When you had nasal surgery and how many procedures you’ve had',
+                'Changes you’ve noticed in appearance or breathing since surgery',
+                'What you would like to discuss about your options',
               ].map((point, i) => (
                 <div key={i} className="flex items-center gap-4">
                   <div className="w-2 h-2 rounded-full bg-clay flex-shrink-0" />
@@ -300,8 +283,8 @@ export default function Rhinoplasty() {
         <div className="max-w-3xl mx-auto px-5 text-center">
           <h2 className="section-title mb-5">Have Questions?</h2>
           <p className="section-subtitle mb-8">
-            {/* PLACEHOLDER — CTA note for demo */}
-            Every face is different. The best way to understand your options is a personal consultation.
+            If you’re travelling to Karachi, ask the practice which appointments would need
+            to be in person before making travel plans.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link to="/booking" className="btn-primary">Book a Consultation</Link>
