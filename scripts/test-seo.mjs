@@ -9,12 +9,17 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
 const origin = 'https://drvijaykhatri.com';
 const xml = await readFile(resolve(dist, 'sitemap.xml'), 'utf8');
-const routes = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]));
+const sitemapEntries = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)];
+assert.equal(sitemapEntries.length, (xml.match(/<loc>/g) || []).length, 'Recognize every sitemap entry');
+const surgeonGuide = sitemapEntries.find(([, loc]) => loc === `${origin}/blog/how-to-choose-a-rhinoplasty-surgeon-in-karachi`);
+assert.ok(surgeonGuide?.[2], 'The surgeon-selection guide has a recorded sitemap modification date');
+const routes = sitemapEntries.map(([, loc]) => new URL(loc));
 assert.equal(routes.length, new Set(routes.map(String)).size);
 assert.ok(routes.length >= 9);
 const titles = new Set();
 const descriptions = new Set();
-for (const url of routes) {
+for (const [, loc, lastmod] of sitemapEntries) {
+  const url = new URL(loc);
   assert.equal(url.origin, origin);
   assert.equal(url.search + url.hash, '');
   const html = await readFile(url.pathname === '/' ? resolve(dist, 'index.html') : resolve(dist, `.${url.pathname}.html`), 'utf8');
@@ -33,8 +38,14 @@ for (const url of routes) {
     assert.ok(preload[1].startsWith('/assets/'), `Unexpected module origin: ${url}`);
     await stat(resolve(dist, `.${preload[1]}`));
   }
-  for (const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)) {
-    assert.ok(JSON.parse(m[1]), `Invalid JSON-LD: ${url}`);
+  const structuredData = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
+    .map(([, block]) => JSON.parse(block));
+  const article = structuredData.find((item) => item['@type'] === 'BlogPosting');
+  assert.equal(lastmod, article?.dateModified, `Sitemap and article modification dates differ: ${url}`);
+  if (lastmod) {
+    assert.match(lastmod, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(lastmod >= article.datePublished, `Update predates publication: ${url}`);
+    assert.ok(html.includes(`Updated <time datetime="${lastmod}">`), `Visible update date missing: ${url}`);
   }
 }
 const errorHTML = await readFile(resolve(dist, '404.html'), 'utf8');
