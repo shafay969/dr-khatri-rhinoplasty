@@ -10,7 +10,7 @@ import ReviewForm from '../components/ui/ReviewForm';
 
 const paths = [
   { number: '01', title: 'Meet your surgeon', body: 'Get to know Dr. Vijay Kumar Khatri and his professional background.', to: '/about' },
-  { number: '02', title: 'Explore rhinoplasty', body: 'Read about rhinoplasty and prepare questions for your consultation.', to: '/rhinoplasty' },
+  { number: '02', title: 'Explore rhinoplasty in Karachi', body: 'Learn about nose surgery and prepare questions for your consultation.', to: '/rhinoplasty' },
   { number: '03', title: 'Start a conversation', body: 'Contact the practice about an online consultation.', to: '/booking' },
 ];
 
@@ -63,6 +63,17 @@ export default function Home() {
             <p className="editorial-eyebrow">A considered decision</p>
             <h2 id="consultation-heading" className="editorial-heading">Start with<br />understanding.</h2>
             <p className="editorial-body">Take your time. Get to know the surgeon, explore the information and bring your questions to a consultation.</p>
+            <p className="editorial-body">
+              Comparing your options? Read{' '}
+              <Link to="/blog/how-to-choose-a-rhinoplasty-surgeon-in-karachi" className="font-medium text-charcoal underline underline-offset-4">
+                how to choose a rhinoplasty surgeon in Karachi
+              </Link>{' '}
+              and{' '}
+              <Link to="/blog/rhinoplasty-cost-in-karachi-what-drives-the-price" className="font-medium text-charcoal underline underline-offset-4">
+                what affects rhinoplasty costs
+              </Link>
+              .
+            </p>
           </div>
           <div className="guidance-links">
             {paths.map(path => <Link key={path.to} to={path.to} className="guidance-link">
