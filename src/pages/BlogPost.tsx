@@ -120,6 +120,17 @@ export default function BlogPost() {
                   {p}
                 </p>
               ))}
+              {section.links && (
+                <ul className="mt-4 space-y-2 font-sans text-sm">
+                  {section.links.map(({ label, path }) => (
+                    <li key={path}>
+                      <Link to={path} reloadDocument={path.includes('#')} className="text-charcoal underline underline-offset-4">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           ))}
 
