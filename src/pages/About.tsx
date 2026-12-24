@@ -127,7 +127,13 @@ export default function About() {
       <section className="py-16 md:py-20 bg-paper">
         <div className="max-w-3xl mx-auto px-5 text-center">
           <h2 className="section-title mb-5">Explore your questions before a consultation</h2>
-          <p className="section-subtitle mb-8">Read about rhinoplasty, browse common questions, or contact the practice.</p>
+          <p className="section-subtitle mb-8">
+            Read about rhinoplasty, browse common questions, or use the{' '}
+            <Link to="/blog/how-to-choose-a-rhinoplasty-surgeon-in-karachi" className="text-charcoal underline underline-offset-4">
+              checklist for choosing a rhinoplasty surgeon
+            </Link>
+            {' '}to prepare for a consultation.
+          </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link to="/rhinoplasty" className="btn-primary">Rhinoplasty in Karachi</Link>
             <Link to="/faq" className="btn-secondary">Frequently Asked Questions</Link>

@@ -5,6 +5,7 @@
 export interface BlogSection {
   heading?: string;
   paragraphs: string[];
+  links?: { label: string; path: string }[];
 }
 
 export interface BlogPost {
@@ -455,7 +456,7 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "how-to-choose-a-rhinoplasty-surgeon-in-karachi",
     "title": "How to Choose a Rhinoplasty Surgeon in Karachi",
-    "excerpt": "A verification checklist for choosing a rhinoplasty surgeon in Karachi: registration, qualifications, case photographs, consultation, written costs and follow-up.",
+    "excerpt": "Comparing rhinoplasty surgeons in Karachi or elsewhere in Pakistan? Check PMDC registration, qualifications, case photos, written costs and follow-up.",
     "category": "Patient Guide",
     "date": "2026-08-22",
     "updated": "2026-12-09",
@@ -464,8 +465,8 @@ export const blogPosts: BlogPost[] = [
     "cover": "/blog/choosing-a-surgeon.svg",
     "sources": [
       {
-        "label": "Pakistan Medical and Dental Council: official registration information and public register",
-        "url": "https://pmdc.pk/"
+        "label": "Pakistan Medical and Dental Council: Search for Doctors Online",
+        "url": "https://www.pmdc.pk/Home/"
       },
       {
         "label": "American Society of Plastic Surgeons: questions to ask about rhinoplasty",
@@ -482,7 +483,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "1. Verify the registered name and qualifications",
         "paragraphs": [
-          "Ask for the surgeon’s registered name, PMDC registration number and exact qualification titles. Check the details through the Pakistan Medical and Dental Council’s official register. Ask the surgeon to clarify any difference between the register and the information advertised. A website biography or a social-media label is a starting point for verification."
+          "Ask for the surgeon’s registered name, PMDC registration number and exact qualification titles. On the Pakistan Medical and Dental Council website linked below, open Search for Doctors Online and enter the full name or registration number. Check the licence validity and registered qualifications. Ask the surgeon to clarify any differences you find."
         ]
       },
       {
@@ -512,7 +513,13 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "6. Prepare your questions for Dr. Vijay Khatri",
         "paragraphs": [
-          "Dr. Vijay Khatri offers online consultations and operates only at MidCiti Hospital, Karachi. Choose a preferred date and time through the booking page, then add your contact details. The current booking flow lets you review your details and continue to WhatsApp with your consent. The practice must confirm the appointment time, fee and joining arrangements. Bring your questions about qualifications, the proposed assessment, costs and follow-up to that conversation."
+          "You can find Dr. Vijay Khatri’s full professional name, credentials and selected publications on his profile. His consultations take place online, and he operates only at MidCiti Hospital in Karachi.",
+          "If you’re travelling to Karachi, confirm your online appointment with the practice before making travel plans. Ask which visits need to be in person, where each visit would take place and who to contact about follow-up after you return home."
+        ],
+        "links": [
+          { "label": "Dr. Vijay Khatri’s credentials and publications", "path": "/about#professional-background" },
+          { "label": "View the before-and-after gallery", "path": "/gallery" },
+          { "label": "Request an online consultation", "path": "/booking" }
         ]
       }
     ]
