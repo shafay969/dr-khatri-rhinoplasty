@@ -38,7 +38,7 @@ export default function Home() {
           <img className="studio-profile-study" src="/studio/blue-profile-refined-1600.webp" srcSet="/studio/blue-profile-refined-800.webp 800w, /studio/blue-profile-refined-1600.webp 1600w" sizes="100vw" width="1600" height="533" alt="Illustrative AI-generated side profile of a fictional model" fetchPriority="high" />
           <div className="hero-copy">
             <p className="editorial-eyebrow"><span aria-hidden="true" />Dr. Vijay Khatri · Karachi, Pakistan</p>
-            <h1 id="home-heading" className="hero-heading">Rhinoplasty<span className="profile-heading-line">in Karachi.</span></h1>
+            <h1 id="home-heading" className="hero-heading">Rhinoplasty{' '}<span className="profile-heading-line">in Karachi.</span></h1>
             <p className="hero-description">Online rhinoplasty consultations. Surgery takes place only at MidCiti Hospital, Karachi.</p>
             <div className="hero-actions">
               <Link to="/booking" id="hero-book-cta" className="editorial-button">Book your consultation now <ArrowIcon /></Link>
