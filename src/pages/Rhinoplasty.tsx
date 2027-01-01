@@ -50,7 +50,7 @@ export default function Rhinoplasty() {
     <div className="pt-20">
       <SEO
         title="Rhinoplasty in Karachi | Dr. Vijay Khatri"
-        description="Online rhinoplasty consultations with Dr. Vijay Khatri. Surgery takes place only at MidCiti Hospital, Karachi. Discuss your questions with the surgeon."
+        description="Considering rhinoplasty in Pakistan? Book an online consultation with Dr. Vijay Khatri. Surgery takes place only at MidCiti Hospital, Karachi."
         path="/rhinoplasty"
       />
       {/* ── PAGE HERO ── */}
@@ -87,6 +87,38 @@ export default function Rhinoplasty() {
               About Dr. Vijay Khatri
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="py-16 bg-paper" aria-labelledby="pakistan-consultation-heading">
+        <div className="max-w-5xl mx-auto px-5 md:px-8 lg:px-12">
+          <h2 id="pakistan-consultation-heading" className="section-title mb-5">
+            Considering rhinoplasty in Pakistan?
+          </h2>
+          <p className="font-sans text-muted leading-relaxed mb-8">
+            Start with an online consultation with Dr. Vijay Kumar Khatri, known as Dr. Vijay Khatri.
+            His surgery location is MidCiti Hospital in Karachi. If you live elsewhere in Pakistan,
+            confirm any in-person appointments before arranging travel.
+          </p>
+          <dl className="grid gap-6 md:grid-cols-2 font-sans">
+            <div>
+              <dt className="font-semibold text-charcoal mb-2">How do I book from another city?</dt>
+              <dd className="text-muted leading-relaxed">
+                Choose your preferred date and Pakistan time on the{' '}
+                <Link to="/booking" className="text-charcoal underline underline-offset-4">consultation booking page</Link>.
+                Dr. Khatri will contact you to confirm the time. Confirm the fee and meeting method before attending.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-charcoal mb-2">How should I compare surgeons?</dt>
+              <dd className="text-muted leading-relaxed">
+                Use our{' '}
+                <Link to="/blog/how-to-choose-a-rhinoplasty-surgeon-in-karachi" className="text-charcoal underline underline-offset-4">surgeon-selection checklist</Link>{' '}
+                to check registration, qualifications and consultation arrangements. You can also read{' '}
+                <Link to="/about" className="text-charcoal underline underline-offset-4">Dr. Khatri’s professional background and publications</Link>.
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 
