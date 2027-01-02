@@ -405,7 +405,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: 'rhinoplasty-cost-in-karachi-what-drives-the-price',
     title: "Rhinoplasty Cost in Karachi: Questions to Ask About Your Quote",
-    excerpt: "A practical checklist for discussing rhinoplasty costs in Karachi, consultation fees, written quotes, inclusions and payment terms.",
+    excerpt: "Planning rhinoplasty in Karachi? See what to check in a written quote, from the consultation fee to hospital charges, anaesthesia and follow-up.",
     category: 'Cost & Planning',
     date: '2026-08-24',
     readTime: '6 min read',
@@ -415,9 +415,9 @@ export const blogPosts: BlogPost[] = [
     sources: [{"label": "NHS: nose reshaping (rhinoplasty), including cost considerations", "url": "https://www.nhs.uk/tests-and-treatments/cosmetic-procedures/cosmetic-surgery/nose-reshaping-rhinoplasty/"}],
     content: [
       {
-            "heading": "Start with the booking details",
+            "heading": "How much does rhinoplasty cost in Karachi?",
             "paragraphs": [
-                  "Looking for rhinoplasty costs in Karachi? Use a written quote to understand the proposed charges. Dr. Vijay Khatri offers online consultations and operates only at MidCiti Hospital. Ask about the consultation fee when arranging your appointment; this page does not publish a price or promise a fixed package."
+                  "Ask the practice for the current online consultation fee and when it can provide a written quote for the proposed surgery. Dr. Vijay Khatri offers consultations online and operates only at MidCiti Hospital, Karachi. Check the consultation fee separately and ask which surgical charges the quote includes."
             ]
       },
       {
@@ -445,9 +445,14 @@ export const blogPosts: BlogPost[] = [
             ]
       },
       {
-            "heading": "Arrange an online consultation",
+            "heading": "A message you can send before booking",
             "paragraphs": [
-                  "Contact Dr. Khatri’s team to confirm the consultation time, fee and meeting method. Ask how and when a written surgical quote would be provided. An enquiry does not reserve a consultation or an operation."
+                  "Hello, I’m considering rhinoplasty with Dr. Vijay Khatri. Could you confirm the current online consultation fee, how the consultation takes place and when I can request a written surgical quote? I’d like to know which charges the quote includes and which I may need to pay separately."
+            ],
+            "links": [
+                  { "label": "Use the rhinoplasty surgeon comparison checklist", "path": "/blog/how-to-choose-a-rhinoplasty-surgeon-in-karachi" },
+                  { "label": "Contact the practice about costs", "path": "/contact" },
+                  { "label": "Book an online consultation", "path": "/booking" }
             ]
       }
 ],
@@ -456,7 +461,7 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "how-to-choose-a-rhinoplasty-surgeon-in-karachi",
     "title": "How to Choose a Rhinoplasty Surgeon in Karachi",
-    "excerpt": "Comparing rhinoplasty surgeons in Karachi or elsewhere in Pakistan? Check PMDC registration, qualifications, case photos, written costs and follow-up.",
+    "excerpt": "Comparing rhinoplasty surgeons in Karachi or across Pakistan? Use this checklist to verify PMDC registration, compare written quotes and plan follow-up.",
     "category": "Patient Guide",
     "date": "2026-08-22",
     "updated": "2026-12-24",
@@ -475,9 +480,9 @@ export const blogPosts: BlogPost[] = [
     ],
     "content": [
       {
-        "heading": "Start with facts you can check",
+        "heading": "What to check before choosing a rhinoplasty surgeon",
         "paragraphs": [
-          "Choosing a rhinoplasty surgeon in Karachi starts with checking registration, qualifications and consultation arrangements. Use this checklist when comparing options in Karachi or elsewhere in Pakistan. Keep a written list of the answers you still need before making a decision."
+          "Start with the same questions for each surgeon. Verify their PMDC registration and qualifications, confirm who you will meet and where surgery would take place, and ask for a written quote and a named follow-up contact. Record the answers side by side, especially if you are comparing practices in different cities in Pakistan."
         ]
       },
       {
@@ -511,13 +516,14 @@ export const blogPosts: BlogPost[] = [
         ]
       },
       {
-        "heading": "6. Prepare your questions for Dr. Vijay Khatri",
+        "heading": "6. Considering Dr. Vijay Kumar Khatri in Karachi?",
         "paragraphs": [
-          "You can find Dr. Vijay Khatri’s full professional name, credentials and selected publications on his profile. His consultations take place online, and he operates only at MidCiti Hospital in Karachi.",
+          "Use the same checklist when considering Dr. Vijay Kumar Khatri. His profile lists his credentials and selected publications. He consults online and operates only at MidCiti Hospital in Karachi.",
           "If you’re travelling to Karachi, confirm your online appointment with the practice before making travel plans. Ask which visits need to be in person, where each visit would take place and who to contact about follow-up after you return home."
         ],
         "links": [
-          { "label": "Dr. Vijay Khatri’s credentials and publications", "path": "/about#professional-background" },
+          { "label": "Dr. Vijay Kumar Khatri’s credentials and publications", "path": "/about#professional-background" },
+          { "label": "Questions to ask about a written rhinoplasty quote", "path": "/blog/rhinoplasty-cost-in-karachi-what-drives-the-price" },
           { "label": "View the before-and-after gallery", "path": "/gallery" },
           { "label": "Request an online consultation", "path": "/booking" }
         ]
