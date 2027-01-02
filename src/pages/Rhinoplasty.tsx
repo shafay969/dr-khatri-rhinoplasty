@@ -2,6 +2,31 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import SEO from '../components/layout/SEO';
 import StepProcess from '../components/ui/StepProcess';
+import { doctorIdentity, SITE_URL } from '../data/identity';
+
+const servicePath = '/rhinoplasty';
+const bookingPath = '/booking';
+const consultationName = 'Online rhinoplasty consultation';
+const consultationDescription = `${doctorIdentity.name} offers online consultations for rhinoplasty (nose reshaping) across Pakistan. Surgery takes place only at MidCiti Hospital, Karachi.`;
+const consultationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  '@id': `${SITE_URL}${servicePath}#online-consultation`,
+  name: consultationName,
+  description: consultationDescription,
+  url: `${SITE_URL}${servicePath}`,
+  provider: {
+    '@type': 'Person',
+    '@id': doctorIdentity['@id'],
+    name: doctorIdentity.name,
+    url: doctorIdentity.url,
+  },
+  areaServed: { '@type': 'Country', name: 'Pakistan' },
+  availableChannel: {
+    '@type': 'ServiceChannel',
+    serviceUrl: `${SITE_URL}${bookingPath}`,
+  },
+};
 
 const procedureSteps = [
   {
@@ -50,8 +75,9 @@ export default function Rhinoplasty() {
     <div className="pt-20">
       <SEO
         title="Rhinoplasty in Karachi | Dr. Vijay Khatri"
-        description="Considering rhinoplasty in Pakistan? Book an online consultation with Dr. Vijay Khatri. Surgery takes place only at MidCiti Hospital, Karachi."
-        path="/rhinoplasty"
+        description={consultationDescription}
+        path={servicePath}
+        jsonLd={consultationSchema}
       />
       {/* ── PAGE HERO ── */}
       <section className="py-20 md:py-28 bg-charcoal relative overflow-hidden">
@@ -61,9 +87,7 @@ export default function Rhinoplasty() {
           className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-clay/10 blur-3xl pointer-events-none"
         />
         <div className="relative z-10 max-w-7xl mx-auto px-5 md:px-8 lg:px-12 text-center">
-          <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="section-label">
-            The Procedure
-          </motion.span>
+          <p className="section-label">{consultationName}</p>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -72,17 +96,11 @@ export default function Rhinoplasty() {
           >
             Rhinoplasty in Karachi
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="font-sans text-white/70 text-base md:text-lg max-w-xl mx-auto leading-relaxed"
-          >
-            Dr. Vijay Khatri offers online consultations for rhinoplasty (nose reshaping).
-            Surgery takes place only at MidCiti Hospital, Karachi.
-          </motion.p>
+          <p className="font-sans text-white/70 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+            {consultationDescription}
+          </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
-            <Link to="/booking" className="btn-primary">Request an online consultation</Link>
+            <Link to={bookingPath} className="btn-primary">Request an online consultation</Link>
             <Link to="/about" className="font-sans text-sm text-white underline underline-offset-4">
               About Dr. Vijay Khatri
             </Link>
@@ -105,8 +123,12 @@ export default function Rhinoplasty() {
               <dt className="font-semibold text-charcoal mb-2">How do I book from another city?</dt>
               <dd className="text-muted leading-relaxed">
                 Choose your preferred date and Pakistan time on the{' '}
-                <Link to="/booking" className="text-charcoal underline underline-offset-4">consultation booking page</Link>.
-                Dr. Khatri will contact you to confirm the time. Confirm the fee and meeting method before attending.
+                <Link to={bookingPath} className="text-charcoal underline underline-offset-4">consultation booking page</Link>.
+                Dr. Khatri will contact you to confirm the time. Before attending, confirm the meeting method and
+                review the{' '}
+                <Link to="/blog/rhinoplasty-cost-in-karachi-what-drives-the-price" className="text-charcoal underline underline-offset-4">
+                  questions to ask about the consultation fee
+                </Link>.
               </dd>
             </div>
             <div>
