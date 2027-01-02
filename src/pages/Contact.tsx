@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import SEO, { SITE_URL } from '../components/layout/SEO';
 import { business } from '../data/business';
 import { doctorIdentity } from '../data/identity';
@@ -79,11 +80,20 @@ export default function Contact() {
               className="flex flex-col gap-4"
             >
               <h2 className="section-title mb-2">Get in Touch</h2>
-              <p className="section-subtitle mb-6">
-                {/* PLACEHOLDER — contact intro for demo */}
-                Use WhatsApp or phone for online consultation availability and booking questions.
+              <p className="section-subtitle mb-2">
+                Use WhatsApp or call if you have questions about booking.
                 Confirm the appointment time, fee and meeting method before attending.
               </p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3 mb-2">
+                <Link to="/booking" className="btn-primary">Book an online consultation</Link>
+                <Link
+                  to="/rhinoplasty#pakistan-consultation-heading"
+                  reloadDocument
+                  className="inline-flex min-h-11 items-center font-sans text-sm text-charcoal underline underline-offset-4"
+                >
+                  Booking from outside Karachi?
+                </Link>
+              </div>
 
               <ContactRow
                 icon={
