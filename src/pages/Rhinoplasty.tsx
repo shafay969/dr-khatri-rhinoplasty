@@ -110,7 +110,7 @@ export default function Rhinoplasty() {
 
       <section className="py-16 bg-paper" aria-labelledby="pakistan-consultation-heading">
         <div className="max-w-5xl mx-auto px-5 md:px-8 lg:px-12">
-          <h2 id="pakistan-consultation-heading" className="section-title mb-5">
+          <h2 id="pakistan-consultation-heading" className="section-title mb-5 scroll-mt-24">
             Considering rhinoplasty in Pakistan?
           </h2>
           <p className="font-sans text-muted leading-relaxed mb-8">
