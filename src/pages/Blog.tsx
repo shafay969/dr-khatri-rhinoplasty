@@ -1,19 +1,20 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import SEO from '../components/layout/SEO';
-import { blogPosts } from '../data/blog';
+import { blogPosts, getBlogPostBySlug } from '../data/blog';
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
 export default function Blog() {
-  const [featured, ...rest] = blogPosts;
+  const featured = getBlogPostBySlug('how-to-choose-a-rhinoplasty-surgeon-in-karachi') ?? blogPosts[0];
+  const rest = blogPosts.filter((post) => post.slug !== featured.slug);
 
   return (
     <div className="pt-20">
       <SEO
         title="The Journal — Rhinoplasty Insights | Dr. Vijay Khatri"
-        description="Honest, in-depth writing on rhinoplasty technique, recovery, and what to actually expect — from Dr. Vijay Khatri's Karachi practice."
+        description="Patient guides from Dr. Vijay Khatri’s Karachi practice. Compare rhinoplasty surgeons, review written quotes and prepare for an online consultation."
         path="/blog"
       />
       {/* ── PAGE HERO ── */}
@@ -37,15 +38,10 @@ export default function Blog() {
           >
             Notes on Rhinoplasty
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="font-sans text-white/50 text-sm max-w-md mx-auto leading-relaxed"
-          >
-            Straight answers on technique, recovery, and what to actually expect — written by
-            Dr. Khatri's practice, not a content mill.
-          </motion.p>
+          <p className="font-sans text-white/80 text-sm max-w-md mx-auto leading-relaxed">
+            Choosing a surgeon, comparing written quotes or preparing for an online consultation?
+            Start with these rhinoplasty guides from Dr. Vijay Khatri's Karachi practice.
+          </p>
         </div>
       </section>
 
@@ -88,7 +84,7 @@ export default function Blog() {
                   {featured.excerpt}
                 </p>
                 <span className="font-sans text-sm font-semibold text-clay inline-flex items-center gap-2">
-                  Read the piece
+                  Read the guide
                   <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1">
                     <path fillRule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clipRule="evenodd" />
                   </svg>
